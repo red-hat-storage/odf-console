@@ -427,6 +427,7 @@ describe('createPolicyPromises S3Configuration', () => {
     expect(secret.metadata).toEqual({
       name: 's3-east-1-credentials',
       namespace: 'openshift-operators',
+      labels: { 'multicluster.odf.openshift.io/created-by': 's3config' },
     });
     expect(Object.keys(secret.data).sort()).toEqual([
       'AWS_ACCESS_KEY_ID',

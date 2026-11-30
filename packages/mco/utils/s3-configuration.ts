@@ -6,6 +6,8 @@ import * as _ from 'lodash-es';
 import {
   AWS_ACCESS_KEY_ID,
   AWS_SECRET_ACCESS_KEY,
+  MCO_CREATED_BY_LABEL_KEY,
+  MCO_CREATED_BY_S3_CONFIG,
   ODFMCO_OPERATOR_NAMESPACE,
   S3ConfigurationPhase,
   S3_BUCKET_NAME,
@@ -65,7 +67,11 @@ export const createExternalS3Secret = (
     data: {
       apiVersion: getAPIVersionForModel(SecretModel),
       kind: SecretModel.kind,
-      metadata: { name, namespace },
+      metadata: {
+        name,
+        namespace,
+        labels: { [MCO_CREATED_BY_LABEL_KEY]: MCO_CREATED_BY_S3_CONFIG },
+      },
       type: 'Opaque',
       data: {
         [AWS_ACCESS_KEY_ID]: Base64.encode(details.accessKeyId),
