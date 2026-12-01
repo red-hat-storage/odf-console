@@ -41,8 +41,8 @@
     "lint-css": "yarn stylelint packages/**/**/*.scss",
     "lint-css-fix": "yarn stylelint packages/**/**/*.scss --fix",
     "lint-fix": "yarn lint-ts-fix && yarn lint-css-fix",
-    "lint-ts": "yarn eslint --ext .ts,.tsx .",
-    "lint-ts-fix": "yarn eslint --fix --ext .ts,.tsx .",
+    "lint-ts": "yarn eslint \"**/*.{ts,tsx}\"",
+    "lint-ts-fix": "yarn eslint --fix \"**/*.{ts,tsx}\"",
     "memsource-download": "./scripts/i18n/memsource-download.sh",
     "memsource-upload": "./scripts/i18n/memsource-upload.sh",
     "ocp-console": "./scripts/start-ocp-console.sh",
@@ -59,7 +59,7 @@
     "test-silent": "JEST_SILENT_REPORTER_DOTS=true jest --config=jest/config.js --reporters jest-silent-reporter"
   },
   "lint-staged": {
-    "*.{ts,tsx,mts}": "eslint --cache --fix -c ./.eslintrc.js",
+    "*.{ts,tsx,mts}": "eslint --cache --fix",
     "*.css": "stylelint --fix",
     "*": "prettier --ignore-unknown --write",
     "**/package.json": "npx --yes sort-package-json@3.0.0"
@@ -177,8 +177,11 @@
   "devDependencies": {
     "@cypress/webpack-preprocessor": "^8.0.0",
     "@discoveryjs/json-ext": "^1.1.0",
+    "@eslint/eslintrc": "^3.3.7",
+    "@eslint/js": "^10.0.1",
     "@swc/core": "^1.16.21",
     "@swc/jest": "^0.2.39",
+    "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.13",
@@ -191,7 +194,7 @@
     "@typescript-eslint/parser": "^8.74.0",
     "cypress": "^16.4.0",
     "cypress-multi-reporters": "^2.1.0",
-    "eslint": "^10.15.0",
+    "eslint": "^9.39.5",
     "eslint-config-airbnb": "^19.0.4",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-chai-friendly": "^1.2.1",
@@ -204,6 +207,7 @@
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-testing-library": "^7.16.3",
+    "globals": "^17.14.0",
     "http-server": "^14.1.1",
     "husky": "^9.1.7",
     "i18next-parser": "^9.4.0",
@@ -218,7 +222,7 @@
     "mochawesome-report-generator": "^6.3.2",
     "prettier": "^3.10.1",
     "stylelint": "^18.1.0",
-    "stylelint-config-sass-guidelines": "^13.0.0",
+    "stylelint-config-sass-guidelines": "^14.0.0",
     "stylelint-config-standard": "^41.1.0",
     "stylelint-order": "^9.0.0",
     "webpack-dev-server": "^6.1.0"
