@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { ConfigMapModel, useK8sGet } from '@odf/shared';
 import { K8sResourceCommon } from '@openshift-console/dynamic-plugin-sdk';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import {
   ODFMCO_OPERATOR_NAMESPACE,
   RAMEN_CONFIG_KEY,
