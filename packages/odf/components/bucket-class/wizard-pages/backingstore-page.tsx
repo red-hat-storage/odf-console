@@ -114,7 +114,7 @@ const BackingStorePage: React.FC<BackingStorePageProps> = React.memo(
             </p>
             <p>
               {t(
-                'Multiple types of BackingStores are supported: asws-s3 s3-compatible google-cloud-storage azure-blob obc PVC.'
+                'Multiple types of BackingStores are supported: aws-s3, s3-compatible, google-cloud-storage, azure-blob, pv-pool.'
               )}
             </p>
             <ExternalLink
