@@ -1558,7 +1558,7 @@
   "MultiCloud Object Gateway (MCG)": "多云对象网关（MCG）",
   "MultiCloud Object Gateway supports encryption for objects by default.": "多云对象网关默认支持对对象进行加密。",
   "Multiple device classes are in use. Select the required device class to add capacity.": "使用多个设备类。选择添加容量所需的设备类。",
-  "Multiple types of BackingStores are supported: asws-s3 s3-compatible google-cloud-storage azure-blob obc PVC.": "支持多种后端存储类型： asws-s3 s3-compatiblegoogle-cloud-storage azure-blob obc PVC。",
+  "Multiple types of BackingStores are supported: aws-s3, s3-compatible, google-cloud-storage, azure-blob, pv-pool.": "支持多种后端存储类型： aws-s3, s3-compatible, google-cloud-storage, azure-blob, pv-pool。",
   "Multiple types of BackingStores are supported: AWS S3 S3 Compatible Google Cloud Storage Azure Blob PVC.": "支持多种后备存储类型：AWS S3 S3 Compatible Google Cloud Storage Azure Blob PVC。",
   "Multus prerequisites validation tool": "Multus 先决条件验证工具",
   "Must be a number between {{min}} and {{max}}": "必须是 {{min}} 到 {{max}} 之间的数字",

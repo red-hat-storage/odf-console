@@ -1558,7 +1558,7 @@
   "MultiCloud Object Gateway (MCG)": "MultiCloud Object Gateway (MCG)",
   "MultiCloud Object Gateway supports encryption for objects by default.": "Multicloud Object Gateway は、デフォルトでオブジェクトの暗号化をサポートします。",
   "Multiple device classes are in use. Select the required device class to add capacity.": "複数のデバイスクラスが使用されています。容量を追加するには、必要なデバイスクラスを選択します。",
-  "Multiple types of BackingStores are supported: asws-s3 s3-compatible google-cloud-storage azure-blob obc PVC.": "複数のタイプの BackingStore がサポートされます (asws-s3 s3 と互換性のある google-cloud-storage azure-blob obc PVC)。",
+  "Multiple types of BackingStores are supported: aws-s3, s3-compatible, google-cloud-storage, azure-blob, pv-pool.": "複数のタイプの BackingStore がサポートされます (aws-s3, s3-compatible, google-cloud-storage, azure-blob, pv-pool)。",
   "Multiple types of BackingStores are supported: AWS S3 S3 Compatible Google Cloud Storage Azure Blob PVC.": "複数のタイプの BackingStore がサポートされます (AWS S3、S3 と互換性のある Google Cloud Storage、Azure Blob PVC)。",
   "Multus prerequisites validation tool": "Multus の前提条件検証ツール",
   "Must be a number between {{min}} and {{max}}": "{{min}} から {{max}} までの数値である必要があります",

@@ -1558,7 +1558,7 @@
   "MultiCloud Object Gateway (MCG)": "MultiCloud Object Gateway (MCG)",
   "MultiCloud Object Gateway supports encryption for objects by default.": "Multicloud Object Gateway는 기본적으로 개체에 대한 암호화를 지원합니다.",
   "Multiple device classes are in use. Select the required device class to add capacity.": "여러 장치 클래스가 사용 중입니다. 용량을 추가하려면 필요한 장치 클래스를 선택합니다.",
-  "Multiple types of BackingStores are supported: asws-s3 s3-compatible google-cloud-storage azure-blob obc PVC.": "여러 유형의 백업 저장소가 지원됩니다: asws-s3 s3-compatiblegoogle-cloud-storage azure-blob obc PVC.",
+  "Multiple types of BackingStores are supported: aws-s3, s3-compatible, google-cloud-storage, azure-blob, pv-pool.": "여러 유형의 백업 저장소가 지원됩니다: aws-s3, s3-compatible, google-cloud-storage, azure-blob, pv-pool.",
   "Multiple types of BackingStores are supported: AWS S3 S3 Compatible Google Cloud Storage Azure Blob PVC.": "여러 유형의 백업 저장소가 지원됩니다. AWS S3 S3와 호환되는 Google Cloud Storage Azure Blob PVC.",
   "Multus prerequisites validation tool": "Multus 사전 요구 사항 검증 툴",
   "Must be a number between {{min}} and {{max}}": "{{min}}에서 {{max}} 사이의 숫자여야 합니다.",

@@ -1558,7 +1558,7 @@
   "MultiCloud Object Gateway (MCG)": "Passerelle d'objets multicloud (MCG)",
   "MultiCloud Object Gateway supports encryption for objects by default.": "MultiCloud Object Gateway prend en charge le chiffrement des objets par défaut.",
   "Multiple device classes are in use. Select the required device class to add capacity.": "Plusieurs classes de périphériques sont utilisées. Sélectionnez la classe de périphérique souhaitée pour ajouter de la capacité.",
-  "Multiple types of BackingStores are supported: asws-s3 s3-compatible google-cloud-storage azure-blob obc PVC.": "Plusieurs types de magasins de sauvegarde sont pris en charge : asws-s3, s3-compatible, google-cloud-storage, azure-blob, obc, revendication de volume persistant.",
+  "Multiple types of BackingStores are supported: aws-s3, s3-compatible, google-cloud-storage, azure-blob, pv-pool.": "Plusieurs types de magasins de sauvegarde sont pris en charge : aws-s3, s3-compatible, google-cloud-storage, azure-blob, pv-pool.",
   "Multiple types of BackingStores are supported: AWS S3 S3 Compatible Google Cloud Storage Azure Blob PVC.": "Plusieurs types de magasin de sauvegarde sont pris en charge : AWS S3, Compatible S3, Google Cloud Storage, Azure Blob, Revendication de volume persistant.",
   "Multus prerequisites validation tool": "Outil de validation des prérequis Multus",
   "Must be a number between {{min}} and {{max}}": "Doit être un nombre compris entre {{min}} et {{max}}",
