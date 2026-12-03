@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { ClassNamedCurve } from '@odf/shared/charts';
 import {
   Chart,
   ChartAxis,
@@ -80,7 +81,15 @@ const LineGraph: React.FC<LineGraphProps> = React.memo(
               }
             />
             <ChartGroup>
-              <ChartLine data={mappedLineData} />
+              {/* Inline styles are disabled, so the line is coloured by
+                  line-graph.scss. */}
+              <ChartLine
+                data={mappedLineData}
+                disableInlineStyles
+                dataComponent={
+                  <ClassNamedCurve baseClassName="odf-lineGraph__line" />
+                }
+              />
             </ChartGroup>
           </Chart>
         </div>

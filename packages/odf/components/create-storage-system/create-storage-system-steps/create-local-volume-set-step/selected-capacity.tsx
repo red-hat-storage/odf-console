@@ -5,6 +5,7 @@ import {
 } from '@odf/core/components/utils';
 import { useNodesData } from '@odf/core/hooks';
 import { DiscoveredDisk, DiskMetadata, NodeData } from '@odf/core/types';
+import { ClassNamedSlice } from '@odf/shared/charts';
 import { StatusBox } from '@odf/shared/generic/status-box';
 import { getName } from '@odf/shared/selectors';
 import { useCustomTranslation } from '@odf/shared/useCustomTranslationHook';
@@ -101,6 +102,12 @@ export const SelectedCapacity: React.FC<SelectedCapacityProps> = ({
         })}
         title={humanizeBinaryBytes(selectedCapacity).string}
         constrainToVisibleArea
+        // Inline styles are disabled, so slice colours come from
+        // selected-capacity.scss.
+        disableInlineStyles
+        dataComponent={
+          <ClassNamedSlice baseClassName="odf-install__donut-slice" />
+        }
         subTitleComponent={
           <ChartLabel dy={5} style={{ fill: `var(--pf-t--color--gray--50)` }} />
         }

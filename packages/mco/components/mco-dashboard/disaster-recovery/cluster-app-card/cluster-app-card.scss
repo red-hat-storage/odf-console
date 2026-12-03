@@ -55,6 +55,23 @@
     height: 220px; 
 }
 
+.mco-cluster-app__donut-chart-slice {
+    stroke: var(--pf-v6-chart-donut--pie--data--stroke--Color, transparent);
+    stroke-width: var(--pf-v6-chart-donut--pie--data--stroke--Width, 0);
+
+    &--0 {
+        fill: var(--pf-t--global--color--status--danger--100);
+    }
+
+    &--1 {
+        fill: var(--pf-t--global--color--status--warning--100);
+    }
+
+    &--2 {
+        fill: var(--pf-t--global--color--status--info--100);
+    }
+}
+
 .co-utilization-card__item-summary {
     margin-left: var(--pf-t--global--spacer--3xl);
 }

@@ -28,6 +28,7 @@ import {
   DRPlacementControlModel,
   TypeaheadDropdown,
 } from '@odf/shared';
+import { ClassNamedSlice } from '@odf/shared/charts';
 import { getTimeDifferenceInSeconds } from '@odf/shared/details-page/datetime';
 import { useScheduler } from '@odf/shared/hooks';
 import { ResourceIcon } from '@odf/shared/resource-link/resource-link';
@@ -131,6 +132,10 @@ export const VolumeSummarySection: React.FC<VolumeSummarySectionProps> = ({
         <ChartDonut
           ariaDesc="Volume replication health"
           constrainToVisibleArea={true}
+          disableInlineStyles
+          dataComponent={
+            <ClassNamedSlice baseClassName="mco-cluster-app__donut-chart-slice" />
+          }
           data={[
             { x: 'Critical', y: summary.critical },
             { x: 'Warning', y: summary.warning },

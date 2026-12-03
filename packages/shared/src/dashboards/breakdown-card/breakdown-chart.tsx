@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { ClassNamedBar } from '@odf/shared/charts';
 import { referenceForModel, resourcePathFromModel } from '@odf/shared/utils';
 import { K8sKind } from '@openshift-console/dynamic-plugin-sdk/lib/api/common-types';
 import {
@@ -129,13 +130,19 @@ export const BreakdownChart: React.FC<BreakdownChartProps> = ({
       {data.map((d: StackDataPoint, index) => (
         <ChartBar
           key={d.id}
-          style={{
-            data: { stroke: 'white', strokeWidth: 0.7, fill: d.fill },
-          }}
           cornerRadius={getBarRadius(index, data.length)}
           barWidth={12}
           padding={0}
           data={[d]}
+          // Inline styles are disabled, so the bar colours come from
+          // breakdown-card.scss keyed on the data point's id.
+          disableInlineStyles
+          dataComponent={
+            <ClassNamedBar
+              baseClassName="odf-breakdown-chart__bar"
+              getModifier={(datum) => datum.id}
+            />
+          }
           labelComponent={
             <ChartTooltip
               style={{ fontSize: 8, padding: 5 }}

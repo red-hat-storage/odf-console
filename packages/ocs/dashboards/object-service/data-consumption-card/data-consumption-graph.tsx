@@ -6,7 +6,7 @@ import {
   ServiceType,
 } from '@odf/ocs/constants';
 import { DATA_CONSUMPTION_QUERIES } from '@odf/ocs/queries';
-import { GraphEmpty } from '@odf/shared/charts';
+import { ClassNamedBar, GraphEmpty } from '@odf/shared/charts';
 import { useCustomTranslation } from '@odf/shared/useCustomTranslationHook';
 import { PrometheusResponse } from '@openshift-console/dynamic-plugin-sdk';
 import {
@@ -139,7 +139,20 @@ const DataConsumptionGraph: React.FC<DataConsumptionGraphProps> = ({
           />
           <ChartGroup offset={metric === Metrics.EGRESS ? 0 : 11}>
             {chartData.map((data, i) => (
-              <ChartBar key={`chartbar-${i}`} data={data} /> // eslint-disable-line react/no-array-index-key
+              // eslint-disable-next-line react/no-array-index-key
+              <ChartBar
+                key={`chartbar-${i}`}
+                data={data}
+                // Inline styles are disabled, so the bar colours come from
+                // data-consumption-card.scss, one class per series.
+                disableInlineStyles
+                dataComponent={
+                  <ClassNamedBar
+                    baseClassName={`nb-data-consumption-card__bar nb-data-consumption-card__bar--${i}`}
+                    getModifier={() => undefined}
+                  />
+                }
+              />
             ))}
           </ChartGroup>
         </Chart>
