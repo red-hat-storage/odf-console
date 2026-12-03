@@ -144,7 +144,7 @@ export const ScaleNodesSection: React.FC<ScaleNodesSectionProps> = React.memo(
     const { t } = useCustomTranslation();
     const [includeControlPlaneNodes, setIncludeControlPlaneNodes] =
       React.useState(false);
-    const [allNodes, allNodesLoaded] = useNodesData();
+    const [allNodes, allNodesLoaded, allNodesLoadError] = useNodesData();
     const hasInitializedSelection = React.useRef(false);
 
     const [workerNodes, controlPlaneNodes] = React.useMemo(
@@ -205,6 +205,35 @@ export const ScaleNodesSection: React.FC<ScaleNodesSectionProps> = React.memo(
       selectedNodes.length,
       tableNodes,
       defaultSelectableNodes,
+    ]);
+
+    // Keep the committed selection a subset of the nodes the table shows:
+    // prune any selected node that is no longer visible (e.g. a control-plane
+    // node once the box is off). Runs only after init and only when something
+    // is actually orphaned, to avoid re-committing on every render. Skip while a
+    // load error is present: `useNodesData` returns an empty list on error even
+    // though `loaded` can stay true, which would otherwise wipe the selection.
+    React.useEffect(() => {
+      if (
+        !hasInitializedSelection.current ||
+        !allNodesLoaded ||
+        allNodesLoadError
+      ) {
+        return;
+      }
+      const visibleNames = new Set(tableNodes.map(getName));
+      const prunedSelection = selectedNodes.filter((node) =>
+        visibleNames.has(node.name)
+      );
+      if (prunedSelection.length !== selectedNodes.length) {
+        setSelectedNodes(prunedSelection);
+      }
+    }, [
+      allNodesLoaded,
+      allNodesLoadError,
+      selectedNodes,
+      setSelectedNodes,
+      tableNodes,
     ]);
 
     const selectedNodeNames = React.useMemo(
