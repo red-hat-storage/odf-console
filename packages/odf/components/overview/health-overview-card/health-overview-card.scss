@@ -11,4 +11,11 @@
     width: 100%;
     overflow-x: auto;
   }
+
+  &__chart-area {
+    fill: var(--pf-t--chart--color--blue--300);
+    fill-opacity: 0.3;
+    stroke: var(--pf-t--chart--color--blue--400);
+    stroke-width: 2;
+  }
 }

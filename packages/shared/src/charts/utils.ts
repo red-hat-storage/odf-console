@@ -7,6 +7,19 @@ import { chart_color_orange_300 as thresholdColor } from '@patternfly/react-toke
 import * as _ from 'lodash-es';
 import { DataPoint, getType } from '../utils';
 
+/**
+ * Class names for the utilization area/line chart series. Victory runs with
+ * `disableInlineStyles` there, so the colours live in utilization-card.scss.
+ */
+export const AREA_CHART_SERIES_CLASS = {
+  usage: 'odf-area-chart__series--usage',
+  usageWarning: 'odf-area-chart__series--usage-warning',
+  usageError: 'odf-area-chart__series--usage-error',
+  limit: 'odf-area-chart__series--limit',
+  requested: 'odf-area-chart__series--requested',
+  threshold: 'odf-area-chart__series--threshold',
+};
+
 const log = (x: number, y: number) => {
   return Math.log(y) / Math.log(x);
 };
@@ -130,7 +143,7 @@ export const mapLimitsRequests = ({
   thresholdDescription,
   xMutator,
   t,
-}: MapLimitsRequest): { data: DataPoint[][]; chartStyle: object[] } => {
+}: MapLimitsRequest): { data: DataPoint[][]; chartClassNames: string[] } => {
   const utilizationData = getRangeVectorStats(
     utilization,
     description,
@@ -138,7 +151,9 @@ export const mapLimitsRequests = ({
     xMutator
   );
   const data = utilizationData ? [...utilizationData] : [];
-  const chartStyle = [null];
+  // Victory runs with `disableInlineStyles`, so each series is coloured by
+  // utilization-card.scss through these class names instead of a style prop.
+  const chartClassNames = [AREA_CHART_SERIES_CLASS.usage];
   if (limit) {
     const limitData = getRangeVectorStats(
       limit,
@@ -148,9 +163,7 @@ export const mapLimitsRequests = ({
     );
     data.push(...limitData);
     if (limitData.length) {
-      chartStyle.push({
-        data: { strokeDasharray: '3,3', fillOpacity: 0 },
-      });
+      chartClassNames.push(AREA_CHART_SERIES_CLASS.limit);
     }
   }
   if (requested) {
@@ -165,13 +178,7 @@ export const mapLimitsRequests = ({
     );
     data.push(...reqData);
     if (reqData.length) {
-      chartStyle.push({
-        data: {
-          stroke: requestedColor.value,
-          strokeDasharray: '3,3',
-          fillOpacity: 0,
-        },
-      });
+      chartClassNames.push(AREA_CHART_SERIES_CLASS.requested);
     }
   }
 
@@ -191,15 +198,9 @@ export const mapLimitsRequests = ({
       ) || [];
     data.push(...reqData);
     if (reqData.length) {
-      chartStyle.push({
-        data: {
-          stroke: thresholdColor.value,
-          strokeDasharray: '3,3',
-          fillOpacity: 0,
-        },
-      });
+      chartClassNames.push(AREA_CHART_SERIES_CLASS.threshold);
     }
   }
 
-  return { data, chartStyle };
+  return { data, chartClassNames };
 };

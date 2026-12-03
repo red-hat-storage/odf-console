@@ -1,5 +1,13 @@
 .odf-lineGraph {
   display: flex;
+
+  &__line {
+    fill: none;
+    opacity: 1;
+    pointer-events: stroke;
+    stroke: var(--pf-v6-chart-theme--blue--ColorScale--100, #06c);
+    stroke-width: 2;
+  }
 }
 
 .odf-valueBox {

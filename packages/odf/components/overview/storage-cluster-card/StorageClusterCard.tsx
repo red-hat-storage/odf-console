@@ -20,6 +20,7 @@ import {
   SubscriptionKind,
   useFetchCsv,
 } from '@odf/shared';
+import { ClassNamedSlice } from '@odf/shared/charts';
 import { ErrorCardBody } from '@odf/shared/generic/ErrorCardBody';
 import {
   useCustomPrometheusPoll,
@@ -174,12 +175,21 @@ export const StorageClusterCard: React.FC<CardProps> = ({ className }) => {
     (usedCapacityValue.value / totalCapacityValue.value).toFixed(2)
   );
 
-  const colorScale = React.useMemo(() => {
-    if (capacityRatio > DANGER_THRESHOLD) return dangerColorScale;
+  const capacityStatus = React.useMemo(() => {
+    if (capacityRatio > DANGER_THRESHOLD) return 'danger';
     if (capacityRatio > WARNING_THRESHOLD && capacityRatio <= DANGER_THRESHOLD)
-      return warningColorScale;
-    return generalColorScale;
+      return 'warning';
+    return 'general';
   }, [capacityRatio]);
+
+  // The donut slices are coloured by StorageClusterCard.scss (inline styles
+  // are disabled); `colorScale` still drives the legend swatches.
+  const colorScale =
+    capacityStatus === 'danger'
+      ? dangerColorScale
+      : capacityStatus === 'warning'
+        ? warningColorScale
+        : generalColorScale;
 
   return (
     <Card className={classNames(className)}>
@@ -244,7 +254,7 @@ export const StorageClusterCard: React.FC<CardProps> = ({ className }) => {
               md={8}
               rowSpan={2}
               sm={12}
-              className="odf-cluster-card__chart-container"
+              className={`odf-cluster-card__chart-container odf-cluster-card__chart-container--${capacityStatus}`}
             >
               {showCapacityChart ? (
                 <ChartDonut
@@ -259,6 +269,10 @@ export const StorageClusterCard: React.FC<CardProps> = ({ className }) => {
                   colorScale={colorScale}
                   padding={{ top: 0, bottom: 0, left: 0, right: 140 }}
                   constrainToVisibleArea
+                  disableInlineStyles
+                  dataComponent={
+                    <ClassNamedSlice baseClassName="odf-cluster-card__donut-slice" />
+                  }
                   titleComponent={
                     <ChartLabel
                       className="odf-cluster-card__chart-title"

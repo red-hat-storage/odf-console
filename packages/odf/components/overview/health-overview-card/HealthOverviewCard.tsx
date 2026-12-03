@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { HEALTH_SCORE_QUERY } from '@odf/core/components/odf-dashboard/queries';
+import { ClassNamedArea } from '@odf/shared/charts';
 import { TWENTY_FOUR_HOURS } from '@odf/shared/constants';
 import {
   useCustomPrometheusPoll,
@@ -274,15 +275,13 @@ export const HealthOverviewCard: React.FC = () => {
                   <ChartGroup>
                     <ChartArea
                       data={chartData}
+                      // Inline styles are disabled, so the fill and stroke
+                      // come from health-overview-card.scss.
+                      disableInlineStyles
+                      dataComponent={
+                        <ClassNamedArea baseClassName="odf-infrastructure-health-card__chart-area" />
+                      }
                       interpolation="monotoneX"
-                      style={{
-                        data: {
-                          fill: 'var(--pf-t--chart--color--blue--300)',
-                          fillOpacity: 0.3,
-                          stroke: 'var(--pf-t--chart--color--blue--400)',
-                          strokeWidth: 2,
-                        },
-                      }}
                     />
                   </ChartGroup>
                 </Chart>

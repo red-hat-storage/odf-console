@@ -1,6 +1,8 @@
 import * as React from 'react';
 import {
   ChartLegendTooltip,
+  ClassNamedArea,
+  ClassNamedCurve,
   CursorVoronoiContainer,
   GraphEmpty,
   processFrame,
@@ -23,6 +25,7 @@ import {
   ChartAxis,
 } from '@patternfly/react-charts/victory';
 import i18n from 'i18next';
+import './utilization-card.scss';
 
 export const AreaChart: React.FC<AreaChartProps> = ({
   data = [],
@@ -34,7 +37,7 @@ export const AreaChart: React.FC<AreaChartProps> = ({
   ariaChartTitle,
   xAxis = true,
   yAxis = true,
-  chartStyle,
+  chartClassNames,
   byteDataType = '',
   mainDataName,
   chartType,
@@ -125,6 +128,10 @@ export const AreaChart: React.FC<AreaChartProps> = ({
 
   let CustomChartGroup = ChartGroup;
   let CustomChartArea = ChartArea;
+  // Victory runs with `disableInlineStyles` below, so every mark is tagged
+  // with a class name and coloured from utilization-card.scss instead.
+  let CustomDataComponent = ClassNamedArea;
+  let markClass = 'odf-area-chart__area';
 
   if (chartType === 'stacked-area') {
     CustomChartGroup = ChartStack;
@@ -133,6 +140,8 @@ export const AreaChart: React.FC<AreaChartProps> = ({
   if (chartType === 'grouped-line') {
     CustomChartArea = ChartLine;
     CustomChartGroup = ChartGroup;
+    CustomDataComponent = ClassNamedCurve;
+    markClass = 'odf-area-chart__line';
   }
 
   return (
@@ -171,8 +180,15 @@ export const AreaChart: React.FC<AreaChartProps> = ({
                   // eslint-disable-next-line react/no-array-index-key
                   key={index}
                   data={datum}
-                  style={chartStyle && chartStyle[index]}
                   name={datum[0]?.description}
+                  disableInlineStyles
+                  dataComponent={
+                    <CustomDataComponent
+                      baseClassName={`${markClass} ${markClass}--${index} ${
+                        chartClassNames?.[index] ?? ''
+                      }`.trim()}
+                    />
+                  }
                 />
               ))}
             </CustomChartGroup>
@@ -195,7 +211,8 @@ export type AreaChartProps = {
   data?: DataPoint[][];
   xAxis?: boolean;
   yAxis?: boolean;
-  chartStyle?: object[];
+  /** One class per series, from `mapLimitsRequests`. Colours the marks. */
+  chartClassNames?: string[];
   byteDataType?: ByteDataTypes; // Use this to process the whole data frame at once
   mainDataName?: string;
   chartType?: 'stacked-area' | 'grouped-line';
