@@ -44,7 +44,7 @@ import {
   k8sGet,
   k8sUpdate,
 } from '@openshift-console/dynamic-plugin-sdk';
-import { t } from 'i18next';
+import type { TFunction } from 'i18next';
 import type { DRPolicyState } from './reducer';
 
 const getODFPeers = (cluster: ManagedClusterInfoType) => {
@@ -61,7 +61,8 @@ type StorageClusterRef =
 /** What MCO joins back to the vendor's hub ConfigMap entry for this cluster. */
 const getStorageClusterRef = (
   descriptor: StorageVendorDescriptor,
-  cluster: ManagedClusterInfoType
+  cluster: ManagedClusterInfoType,
+  t: TFunction
 ): StorageClusterRef => {
   switch (descriptor.mirrorPeerVendor) {
     case MirrorPeerStorageVendor.ODF: {
@@ -211,8 +212,9 @@ type CreatedResources = {
 export const createPolicyPromises = async (
   state: DRPolicyState,
   mirrorPeers: MirrorPeerKind[],
-  s3Configurations: S3ConfigurationKind[] = [],
-  drClusters: DRClusterKind[] = []
+  s3Configurations: S3ConfigurationKind[],
+  drClusters: DRClusterKind[],
+  t: TFunction
 ): Promise<CreatePolicyResult> => {
   const peerNames = state.clusters.selectedClusters.map(getName);
   const created: CreatedResources = {
@@ -227,16 +229,17 @@ export const createPolicyPromises = async (
   try {
     // S3 follows the provider's S3 mode, not whether it creates a MirrorPeer.
     if (descriptor.s3 === S3Mode.Internal) {
-      await prepareInternalS3(descriptor, state, s3Configurations, created);
+      await prepareInternalS3(descriptor, state, s3Configurations, created, t);
     } else {
-      await prepareExternalS3(state, s3Configurations, drClusters, created);
+      await prepareExternalS3(state, s3Configurations, drClusters, created, t);
     }
     if (descriptor.mirrorPeerVendor) {
       peering = await prepareMirrorPeer(
         descriptor,
         state,
         mirrorPeers,
-        peerNames
+        peerNames,
+        t
       );
     }
     policyResult = await createDRPolicy(
@@ -326,11 +329,12 @@ const prepareMirrorPeer = async (
   descriptor: StorageVendorDescriptor,
   state: DRPolicyState,
   mirrorPeers: MirrorPeerKind[],
-  peerNames: string[]
+  peerNames: string[],
+  t: TFunction
 ): Promise<MirrorPeeringResult> => {
   const items = state.clusters.selectedClusters.map((cluster) => ({
     clusterName: getName(cluster),
-    storageClusterRef: getStorageClusterRef(descriptor, cluster),
+    storageClusterRef: getStorageClusterRef(descriptor, cluster, t),
   }));
 
   const mirrorPeer: MirrorPeerKind = fetchMirrorPeer(
@@ -389,7 +393,8 @@ const getInternalS3Target = (
 /** S3Configuration to reuse, or undefined to create one; throws on a cluster conflict or a Failed match. */
 const resolveExistingS3Configuration = (
   s3Configurations: S3ConfigurationKind[],
-  clusterNames: string[]
+  clusterNames: string[],
+  t: TFunction
 ): S3ConfigurationKind | undefined => {
   const exactMatch = findS3Configuration(s3Configurations, clusterNames);
   if (exactMatch && isS3ConfigurationFailed(exactMatch)) {
@@ -438,11 +443,13 @@ const resolveExistingS3Configuration = (
 const reuseExistingS3Configuration = (
   s3Configurations: S3ConfigurationKind[],
   clusterNames: string[],
-  created: CreatedResources
+  created: CreatedResources,
+  t: TFunction
 ): boolean => {
   const existing = resolveExistingS3Configuration(
     s3Configurations,
-    clusterNames
+    clusterNames,
+    t
   );
   if (existing && !isS3ConfigurationReady(existing)) {
     created.reusedNotReady.push(getName(existing));
@@ -454,14 +461,17 @@ const prepareInternalS3 = async (
   descriptor: StorageVendorDescriptor,
   state: DRPolicyState,
   s3Configurations: S3ConfigurationKind[],
-  created: CreatedResources
+  created: CreatedResources,
+  t: TFunction
 ): Promise<void> => {
   const groups = getS3ClusterGroups(state);
 
   for (const group of groups) {
     const clusterNames = group.map(getName);
 
-    if (reuseExistingS3Configuration(s3Configurations, clusterNames, created)) {
+    if (
+      reuseExistingS3Configuration(s3Configurations, clusterNames, created, t)
+    ) {
       // eslint-disable-next-line no-continue
       continue;
     }
@@ -500,7 +510,8 @@ const DNS1123_SUBDOMAIN =
 const getExternalS3ConfigurationName = (
   clusterName: string,
   drClusters: DRClusterKind[],
-  s3Configurations: S3ConfigurationKind[]
+  s3Configurations: S3ConfigurationKind[],
+  t: TFunction
 ): string => {
   const existingProfileName = drClusters.find(
     (drCluster) => getName(drCluster) === clusterName
@@ -539,7 +550,8 @@ const prepareExternalS3 = async (
   state: DRPolicyState,
   s3Configurations: S3ConfigurationKind[],
   drClusters: DRClusterKind[],
-  created: CreatedResources
+  created: CreatedResources,
+  t: TFunction
 ): Promise<void> => {
   const detailsByCluster: Record<string, S3Details> = {
     [state.configure.cluster1S3Details.clusterName]:
@@ -556,7 +568,7 @@ const prepareExternalS3 = async (
     if (!details) continue; // eslint-disable-line no-continue
 
     if (
-      reuseExistingS3Configuration(s3Configurations, [clusterName], created)
+      reuseExistingS3Configuration(s3Configurations, [clusterName], created, t)
     ) {
       // eslint-disable-next-line no-continue
       continue;
@@ -565,7 +577,8 @@ const prepareExternalS3 = async (
     const name = getExternalS3ConfigurationName(
       clusterName,
       drClusters,
-      s3Configurations
+      s3Configurations,
+      t
     );
     const secretName = getExternalS3SecretName(name);
 

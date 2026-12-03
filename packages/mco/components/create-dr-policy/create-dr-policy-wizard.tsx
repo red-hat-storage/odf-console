@@ -167,7 +167,8 @@ export const CreateDRPolicyWizard: React.FC<CreateDRPolicyWizardProps> = ({
         state,
         mirrorPeers,
         s3Configurations,
-        drClusters
+        drClusters,
+        t
       );
       setIsLoading(false);
 
