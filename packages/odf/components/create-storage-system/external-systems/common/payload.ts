@@ -11,11 +11,13 @@ import {
 } from '@odf/core/constants';
 import { ClusterKind } from '@odf/core/types/scale';
 import {
+  CLUSTER_MONITORING_CONFIG,
   ClusterModel,
   ConfigMapKind,
   ConfigMapModel,
   NamespaceModel,
   NodeModel,
+  OPENSHIFT_MONITORING_NAMESPACE,
   OPENSHIFT_USER_WORKLOAD_MONITORING_NAMESPACE,
   SecretKind,
   SecretModel,
@@ -29,6 +31,8 @@ import {
   k8sCreate,
   k8sPatch,
 } from '@openshift-console/dynamic-plugin-sdk';
+import * as yaml from 'js-yaml';
+import { retryWithBackoff } from '../../../../utils/retry';
 import { WizardNodeState } from '../../reducer';
 
 /** External KMM registry config from the SAN external registry form. Secure boot when both caCertificateSecret and privateKeySecret are provided. */
@@ -340,8 +344,36 @@ const removeClusterMonitoringLabel = (): Promise<unknown> => {
   });
 };
 
+const enableUserWorkloadMonitoring = (): Promise<unknown> =>
+  createOrUpdate<ConfigMapKind>({
+    model: ConfigMapModel,
+    name: CLUSTER_MONITORING_CONFIG,
+    namespace: OPENSHIFT_MONITORING_NAMESPACE,
+    mutate: (existing) => {
+      const raw = existing?.data?.['config.yaml'];
+      const config =
+        (raw ? (yaml.load(raw) as Record<string, unknown>) : null) ?? {};
+      config.enableUserWorkload = true;
+      return {
+        apiVersion: 'v1',
+        kind: ConfigMapModel.kind,
+        metadata: {
+          name: CLUSTER_MONITORING_CONFIG,
+          namespace: OPENSHIFT_MONITORING_NAMESPACE,
+        },
+        data: { 'config.yaml': yaml.dump(config) },
+      };
+    },
+  });
+
 export const configureMetricsNamespaceLabels = async (): Promise<void> => {
-  await labelUserWorkloadMonitoringNamespace();
+  await enableUserWorkloadMonitoring();
+  // Namespace is created asynchronously by the monitoring operator after UWM is enabled.
+  await retryWithBackoff(() => labelUserWorkloadMonitoringNamespace(), {
+    maxRetries: 10,
+    initialDelayMs: 3000,
+    timeoutMs: 60_000,
+  });
   try {
     await removeClusterMonitoringLabel();
   } catch {

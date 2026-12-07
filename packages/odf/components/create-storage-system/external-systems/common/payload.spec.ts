@@ -8,6 +8,7 @@ import {
   labelNodes,
   createScaleLocalClusterPayload,
   patchScaleLocalClusterTolerations,
+  configureMetricsNamespaceLabels,
   ExternalKMMRegistryConfig,
 } from './payload';
 
@@ -26,15 +27,23 @@ const getNodeRolePatchCalls = () =>
 
 const mockK8sPatchByName = jest.fn().mockResolvedValue({});
 const mockK8sCreate = jest.fn().mockResolvedValue({});
+const mockK8sPatch = jest.fn().mockResolvedValue({});
+const mockCreateOrUpdate = jest.fn().mockResolvedValue({});
 
 jest.mock('@odf/shared/utils', () => ({
   ...jest.requireActual('@odf/shared/utils'),
   k8sPatchByName: (...args: unknown[]) => mockK8sPatchByName(...args),
 }));
 
+jest.mock('@odf/shared/utils/k8s', () => ({
+  ...jest.requireActual('@odf/shared/utils/k8s'),
+  createOrUpdate: (...args: unknown[]) => mockCreateOrUpdate(...args),
+}));
+
 jest.mock('@openshift-console/dynamic-plugin-sdk', () => ({
   ...jest.requireActual('@openshift-console/dynamic-plugin-sdk'),
   k8sCreate: (...args: unknown[]) => mockK8sCreate(...args),
+  k8sPatch: (...args: unknown[]) => mockK8sPatch(...args),
 }));
 
 describe('payload', () => {
@@ -910,6 +919,72 @@ describe('payload', () => {
           effect: 'NoSchedule',
         },
       ]);
+    });
+  });
+
+  describe('configureMetricsNamespaceLabels', () => {
+    beforeEach(() => {
+      mockCreateOrUpdate.mockClear();
+      mockK8sPatch.mockClear();
+    });
+
+    it('should enable user workload monitoring via createOrUpdate on cluster-monitoring-config', async () => {
+      await configureMetricsNamespaceLabels();
+
+      expect(mockCreateOrUpdate).toHaveBeenCalledTimes(1);
+      expect(mockCreateOrUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'cluster-monitoring-config',
+          namespace: 'openshift-monitoring',
+        })
+      );
+    });
+
+    it('should label the user workload monitoring namespace', async () => {
+      await configureMetricsNamespaceLabels();
+
+      expect(mockK8sPatch).toHaveBeenCalledWith(
+        expect.objectContaining({
+          resource: {
+            metadata: {
+              name: 'openshift-user-workload-monitoring',
+            },
+          },
+        })
+      );
+    });
+
+    it('should set enableUserWorkload: true in the mutated config', async () => {
+      type MutateOpts = {
+        mutate: (obj: unknown) => { data: Record<string, string> };
+      };
+      mockCreateOrUpdate.mockImplementation(async (opts: MutateOpts) => {
+        const result = opts.mutate({
+          data: { 'config.yaml': 'existingKey: existingValue\n' },
+        });
+        const configYaml = result.data['config.yaml'];
+        expect(configYaml).toContain('enableUserWorkload: true');
+        expect(configYaml).toContain('existingKey: existingValue');
+        return result;
+      });
+
+      await configureMetricsNamespaceLabels();
+      expect(mockCreateOrUpdate).toHaveBeenCalledTimes(1);
+    });
+
+    it('should handle empty existing config', async () => {
+      type MutateOpts = {
+        mutate: (obj: unknown) => { data: Record<string, string> };
+      };
+      mockCreateOrUpdate.mockImplementation(async (opts: MutateOpts) => {
+        const result = opts.mutate(null);
+        const configYaml = result.data['config.yaml'];
+        expect(configYaml).toContain('enableUserWorkload: true');
+        return result;
+      });
+
+      await configureMetricsNamespaceLabels();
+      expect(mockCreateOrUpdate).toHaveBeenCalledTimes(1);
     });
   });
 });
