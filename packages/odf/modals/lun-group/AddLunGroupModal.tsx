@@ -70,12 +70,16 @@ const AddLunGroupModal: React.FC<AddLunGroupModalProps> = ({
 
   const existingFileSystemNames = useExistingFileSystemNames();
 
-  const { fieldRequirements, control, watch } = useSANSystemFormValidation(
-    existingFileSystemNames
-  );
+  const {
+    fieldRequirements,
+    control,
+    watch,
+    formState: { errors },
+  } = useSANSystemFormValidation(existingFileSystemNames);
 
   // Watch form field
   const lunGroupName = watch('lunGroupName');
+  const isLunGroupNameError: boolean = !_.isEmpty(errors.lunGroupName);
 
   const filteredDevices = React.useMemo(
     () => filterUsedDiscoveredDevices(sharedDevices, disks),
@@ -151,7 +155,9 @@ const AddLunGroupModal: React.FC<AddLunGroupModalProps> = ({
               isDisabled={
                 inProgress ||
                 _.isEmpty(selectedLUNs) ||
-                (isUpdateOperation ? false : !lunGroupName)
+                (isUpdateOperation
+                  ? false
+                  : isLunGroupNameError || !lunGroupName)
               }
               isLoading={inProgress}
             >
