@@ -10,6 +10,7 @@ import {
   UseFormWatch,
   UseFormGetValues,
   FieldValues,
+  FieldErrors,
 } from 'react-hook-form';
 import * as Yup from 'yup';
 
@@ -43,7 +44,7 @@ export type SANSystemFormValidation = {
   };
   control: Control<FieldValues>;
   handleSubmit: UseFormHandleSubmit<SANSystemFormData>;
-  formState: { isSubmitted: boolean };
+  formState: { isSubmitted: boolean; errors: FieldErrors<SANSystemFormData> };
   watch: UseFormWatch<SANSystemFormData>;
   getValues: UseFormGetValues<SANSystemFormData>;
 };
@@ -102,9 +103,13 @@ const useSANSystemFormValidation = (
                   return this.createError({
                     message: lunGroupNameFieldRequirements.minChars,
                   });
-                if (!/^[a-z0-9]([-a-z0-9]*[a-z0-9])?$/.test(value))
+                if (!/^[a-z0-9-]+$/.test(value))
                   return this.createError({
                     message: lunGroupNameFieldRequirements.mustBeLowercase,
+                  });
+                if (!/^[a-z0-9](.*[a-z0-9])?$/.test(value))
+                  return this.createError({
+                    message: lunGroupNameFieldRequirements.startEndAlphanumeric,
                   });
                 const uniquenessValidator =
                   createUniquenessValidator(existingNames);
@@ -170,7 +175,7 @@ const useSANSystemFormValidation = (
   const {
     control,
     handleSubmit,
-    formState: { isSubmitted },
+    formState: { isSubmitted, errors },
     watch,
     getValues,
   } = useForm({
@@ -191,7 +196,7 @@ const useSANSystemFormValidation = (
     fieldRequirements,
     control: control as Control<FieldValues>,
     handleSubmit: handleSubmit as UseFormHandleSubmit<SANSystemFormData>,
-    formState: { isSubmitted },
+    formState: { isSubmitted, errors },
     watch: watch as unknown as UseFormWatch<SANSystemFormData>,
     getValues: getValues as unknown as UseFormGetValues<SANSystemFormData>,
   };
