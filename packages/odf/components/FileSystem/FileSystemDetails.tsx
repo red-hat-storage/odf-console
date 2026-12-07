@@ -10,7 +10,9 @@ import {
 } from '@odf/shared';
 import { ResourceSummary } from '@odf/shared/details-page/DetailsPage';
 import { SectionHeading } from '@odf/shared/heading/page-heading';
+import { ClusterModel } from '@odf/shared/models/scale';
 import { useCustomTranslation } from '@odf/shared/useCustomTranslationHook';
+import { referenceForModel } from '@odf/shared/utils';
 import { useK8sWatchResource } from '@openshift-console/dynamic-plugin-sdk';
 import * as _ from 'lodash-es';
 import { useParams } from 'react-router';
@@ -38,7 +40,12 @@ const FileSystemDetails: React.FC<FileSystemDetailsProps> = (props) => {
 
 const YAMLEditor: React.FC<FileSystemDetailsProps> = (props) => {
   const { obj } = props;
-  return <ResourceYAMLEditorWrapped initialResource={obj} />;
+  return (
+    <ResourceYAMLEditorWrapped
+      initialResource={obj}
+      cancelRedirectURL={`/odf/external-systems/${referenceForModel(ClusterModel)}/${SAN_STORAGE_SYSTEM_NAME}`}
+    />
+  );
 };
 
 export const FileSystemDetailsPage: React.FC = () => {
@@ -94,7 +101,7 @@ export const FileSystemDetailsPage: React.FC = () => {
     },
     {
       name: SAN_STORAGE_SYSTEM_NAME,
-      path: `/odf/external-systems/scale.spectrum.ibm.com~v1beta1~cluster/${SAN_STORAGE_SYSTEM_NAME}`,
+      path: `/odf/external-systems/${referenceForModel(ClusterModel)}/${SAN_STORAGE_SYSTEM_NAME}`,
     },
     {
       name: resource ? getName(resource) : '',

@@ -5,9 +5,13 @@ import {
 } from '@openshift-console/dynamic-plugin-sdk';
 import { useResourceYAMLEditorCancelNavigation } from './useResourceYAMLEditorCancelNavigation';
 
-export const ResourceYAMLEditorWrapped: React.FC<ResourceYAMLEditorProps> = (
-  props
-) => {
-  useResourceYAMLEditorCancelNavigation();
+type ResourceYAMLEditorWrappedProps = ResourceYAMLEditorProps & {
+  cancelRedirectURL?: string;
+};
+
+export const ResourceYAMLEditorWrapped: React.FC<
+  ResourceYAMLEditorWrappedProps
+> = ({ cancelRedirectURL, ...props }) => {
+  useResourceYAMLEditorCancelNavigation(cancelRedirectURL);
   return <ResourceYAMLEditor {...props} />;
 };
