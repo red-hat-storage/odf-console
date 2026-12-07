@@ -15,15 +15,16 @@ import {
   k8sGet,
   k8sUpdate,
 } from '@openshift-console/dynamic-plugin-sdk';
+import type { TFunction } from 'i18next';
 import { createPolicyPromises } from './k8s-utils';
 import { drPolicyInitialState, DRPolicyState } from './reducer';
 
-// The Console initialises i18next at runtime, so stub `t` to keep the error text.
-jest.mock('i18next', () => ({
-  ...jest.requireActual('i18next'),
-  t: (key: string, options?: Record<string, string>) =>
-    key.replace(/{{(\w+)}}/g, (_match, name) => options?.[name] ?? ''),
-}));
+// Stands in for the wizard's t, keeping the interpolated error text.
+const t = ((key: string, options?: Record<string, string>) =>
+  key.replace(
+    /{{(\w+)}}/g,
+    (_match, name) => options?.[name] ?? ''
+  )) as unknown as TFunction;
 
 jest.mock('@openshift-console/dynamic-plugin-sdk', () => ({
   ...jest.requireActual('@openshift-console/dynamic-plugin-sdk'),
@@ -169,7 +170,9 @@ describe('createPolicyPromises DRPolicy create vs update detection', () => {
       createPolicyPromises(
         state,
         [existingMirrorPeer],
-        existingS3Configurations
+        existingS3Configurations,
+        [],
+        t
       )
     ).resolves.toMatchObject({
       isNewPolicy: true,
@@ -185,7 +188,9 @@ describe('createPolicyPromises DRPolicy create vs update detection', () => {
       createPolicyPromises(
         state,
         [existingMirrorPeer],
-        existingS3Configurations
+        existingS3Configurations,
+        [],
+        t
       )
     ).resolves.toMatchObject({ isNewPolicy: false });
     expect(mockK8sCreate).not.toHaveBeenCalled();
@@ -197,7 +202,9 @@ describe('createPolicyPromises DRPolicy create vs update detection', () => {
       createPolicyPromises(
         state,
         [existingMirrorPeer],
-        existingS3Configurations
+        existingS3Configurations,
+        [],
+        t
       )
     ).rejects.toEqual(forbidden);
 
@@ -209,7 +216,9 @@ describe('createPolicyPromises DRPolicy create vs update detection', () => {
       createPolicyPromises(
         state,
         [existingMirrorPeer],
-        existingS3Configurations
+        existingS3Configurations,
+        [],
+        t
       )
     ).resolves.toMatchObject({ isNewPolicy: false });
   });
@@ -218,7 +227,7 @@ describe('createPolicyPromises DRPolicy create vs update detection', () => {
     mockK8sGet.mockRejectedValue(notFound);
     mockK8sCreate.mockImplementation(resolveCreate);
     await expect(
-      createPolicyPromises(state, [], existingS3Configurations)
+      createPolicyPromises(state, [], existingS3Configurations, [], t)
     ).resolves.toMatchObject({
       isNewMirrorPeer: true,
       mirrorPeerName: 'mirrorpeer-new',
@@ -228,7 +237,7 @@ describe('createPolicyPromises DRPolicy create vs update detection', () => {
     mockK8sGet.mockRejectedValue(forbidden);
     mockK8sCreate.mockImplementation(resolveCreate);
     await expect(
-      createPolicyPromises(state, [], existingS3Configurations)
+      createPolicyPromises(state, [], existingS3Configurations, [], t)
     ).rejects.toEqual(forbidden);
     expect(mockK8sDelete).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -265,7 +274,13 @@ describe('createPolicyPromises DRPolicy create vs update detection', () => {
     } as MirrorPeerKind;
 
     await expect(
-      createPolicyPromises(state, [staleMirrorPeer], existingS3Configurations)
+      createPolicyPromises(
+        state,
+        [staleMirrorPeer],
+        existingS3Configurations,
+        [],
+        t
+      )
     ).resolves.toMatchObject({
       isNewMirrorPeer: true,
       mirrorPeerName: 'mirrorpeer-new',
@@ -295,7 +310,7 @@ describe('createPolicyPromises S3Configuration', () => {
   });
 
   it('creates one internal S3Configuration per cluster for Async', async () => {
-    await createPolicyPromises(state, [existingMirrorPeer], []);
+    await createPolicyPromises(state, [existingMirrorPeer], [], [], t);
 
     expect(s3ConfigurationCreates()).toEqual([
       {
@@ -324,7 +339,7 @@ describe('createPolicyPromises S3Configuration', () => {
       policy: { ...state.policy, replicationType: ReplicationType.SYNC },
     };
 
-    await createPolicyPromises(syncState, [existingMirrorPeer], []);
+    await createPolicyPromises(syncState, [existingMirrorPeer], [], [], t);
 
     const creates = s3ConfigurationCreates();
     expect(creates).toHaveLength(1);
@@ -342,17 +357,25 @@ describe('createPolicyPromises S3Configuration', () => {
     await createPolicyPromises(
       state,
       [existingMirrorPeer],
-      existingS3Configurations
+      existingS3Configurations,
+      [],
+      t
     );
 
     expect(s3ConfigurationCreates()).toEqual([]);
   });
 
   it('waits on a reused S3Configuration that is not Ready yet', async () => {
-    const result = await createPolicyPromises(state, [existingMirrorPeer], [
-      { ...existingS3Configurations[0], status: { phase: 'Configuring' } },
-      existingS3Configurations[1],
-    ] as S3ConfigurationKind[]);
+    const result = await createPolicyPromises(
+      state,
+      [existingMirrorPeer],
+      [
+        { ...existingS3Configurations[0], status: { phase: 'Configuring' } },
+        existingS3Configurations[1],
+      ] as S3ConfigurationKind[],
+      [],
+      t
+    );
 
     expect(s3ConfigurationCreates()).toEqual([]);
     expect(result.s3ConfigurationNames).toEqual(['s3-east-1']);
@@ -363,7 +386,9 @@ describe('createPolicyPromises S3Configuration', () => {
       createPolicyPromises(
         state,
         [existingMirrorPeer],
-        [s3Configuration('s3-other', ['east-1', 'south-1'])]
+        [s3Configuration('s3-other', ['east-1', 'south-1'])],
+        [],
+        t
       )
     ).rejects.toThrow(/already used by the S3 configuration s3-other/);
   });
@@ -387,7 +412,13 @@ describe('createPolicyPromises S3Configuration', () => {
       },
     };
 
-    await createPolicyPromises(withLocalClient, [existingMirrorPeer], []);
+    await createPolicyPromises(
+      withLocalClient,
+      [existingMirrorPeer],
+      [],
+      [],
+      t
+    );
 
     expect(s3ConfigurationCreates()).toHaveLength(2);
     expect(s3ConfigurationCreates()[0]).toMatchObject({
@@ -401,7 +432,7 @@ describe('createPolicyPromises S3Configuration', () => {
   });
 
   it('creates a secret and an external S3Configuration per cluster for third-party', async () => {
-    await createPolicyPromises(thirdPartyState, [], []);
+    await createPolicyPromises(thirdPartyState, [], [], [], t);
 
     expect(s3ConfigurationCreates()).toEqual([
       expect.objectContaining({
@@ -427,6 +458,7 @@ describe('createPolicyPromises S3Configuration', () => {
     expect(secret.metadata).toEqual({
       name: 's3-east-1-credentials',
       namespace: 'openshift-operators',
+      labels: { 'multicluster.odf.openshift.io/created-by': 's3config' },
     });
     expect(Object.keys(secret.data).sort()).toEqual([
       'AWS_ACCESS_KEY_ID',
@@ -454,7 +486,9 @@ describe('createPolicyPromises S3Configuration', () => {
       createPolicyPromises(
         state,
         [existingMirrorPeer],
-        [failed, s3Configuration('s3-west-1', ['west-1'])]
+        [failed, s3Configuration('s3-west-1', ['west-1'])],
+        [],
+        t
       )
     ).rejects.toThrow(
       /s3-east-1 for east-1 has failed .* Last reported message: bucket gone\./
@@ -471,7 +505,7 @@ describe('createPolicyPromises S3Configuration', () => {
       { metadata: { name: 'east-1' }, spec: { s3ProfileName: 'legacy-east' } },
     ] as DRClusterKind[];
 
-    await createPolicyPromises(thirdPartyState, [], [], legacyDRClusters);
+    await createPolicyPromises(thirdPartyState, [], [], legacyDRClusters, t);
 
     expect(s3ConfigurationCreates().map((c) => c.metadata.name)).toEqual([
       'legacy-east',
@@ -492,7 +526,13 @@ describe('createPolicyPromises S3Configuration', () => {
     } as S3ConfigurationKind;
 
     await expect(
-      createPolicyPromises(thirdPartyState, [], [takenName], legacyDRClusters)
+      createPolicyPromises(
+        thirdPartyState,
+        [],
+        [takenName],
+        legacyDRClusters,
+        t
+      )
     ).rejects.toThrow(/which the S3 configuration for south-1 already uses/);
     expect(s3ConfigurationCreates()).toEqual([]);
   });
@@ -503,7 +543,7 @@ describe('createPolicyPromises S3Configuration', () => {
     ] as DRClusterKind[];
 
     await expect(
-      createPolicyPromises(thirdPartyState, [], [], legacyDRClusters)
+      createPolicyPromises(thirdPartyState, [], [], legacyDRClusters, t)
     ).rejects.toThrow(/uses the S3 profile West_Profile/);
     // east-1 was created first; the rollback must remove it again.
     expect(mockK8sDelete).toHaveBeenCalledWith(
@@ -522,7 +562,7 @@ describe('createPolicyPromises S3Configuration', () => {
     );
 
     await expect(
-      createPolicyPromises(state, [existingMirrorPeer], [])
+      createPolicyPromises(state, [existingMirrorPeer], [], [], t)
     ).rejects.toEqual(forbidden);
 
     const deletedNames = mockK8sDelete.mock.calls
@@ -571,7 +611,7 @@ describe('createPolicyPromises IBM Storage Scale', () => {
   });
 
   it('uses external S3 and pairs on the Scale cluster names', async () => {
-    const result = await createPolicyPromises(scaleState, [], []);
+    const result = await createPolicyPromises(scaleState, [], [], [], t);
 
     // External S3 from the form, not the ODF internal path.
     expect(
@@ -615,9 +655,9 @@ describe('createPolicyPromises IBM Storage Scale', () => {
       },
     };
 
-    await expect(createPolicyPromises(missingName, [], [])).rejects.toThrow(
-      /IBM Storage Scale cluster name for cluster west-1/
-    );
+    await expect(
+      createPolicyPromises(missingName, [], [], [], t)
+    ).rejects.toThrow(/IBM Storage Scale cluster name for cluster west-1/);
     expect(createdOfKind('MirrorPeer')).toEqual([]);
     // The S3 created first is rolled back.
     expect(mockK8sDelete).toHaveBeenCalledWith(

@@ -81,6 +81,18 @@ describe('useDROperationAlert', () => {
         }),
       ],
     });
+    expect(navigate).not.toHaveBeenCalled();
+
+    rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.FailedOver,
+          progression: Progression.Completed,
+          failoverCluster: 'west-1',
+        }),
+      ],
+    });
     expect(navigate).toHaveBeenCalledWith(
       expect.stringContaining('failedover_app=app-drpc'),
       { replace: true }
@@ -112,6 +124,300 @@ describe('useDROperationAlert', () => {
           dryRun: false,
           phase: Phase.FailedOver,
           progression: Progression.CleaningUp,
+          failoverCluster: 'east-1',
+        }),
+      ],
+    });
+    view.rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.FailedOver,
+          progression: Progression.Completed,
+          failoverCluster: 'east-1',
+        }),
+      ],
+    });
+    expect(navigate).not.toHaveBeenCalled();
+
+    view.rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.FailingOver,
+          progression: Progression.FailingOver,
+          failoverCluster: 'west-1',
+        }),
+      ],
+    });
+    view.rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.FailedOver,
+          progression: Progression.Completed,
+          failoverCluster: 'west-1',
+        }),
+      ],
+    });
+    expect(navigate).toHaveBeenCalledWith(
+      expect.stringContaining('failedover_app=app-drpc'),
+      { replace: true }
+    );
+    navigate.mockReset();
+
+    view.rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.FailingOver,
+          progression: Progression.FailingOver,
+          failoverCluster: 'east-1',
+        }),
+      ],
+    });
+    expect(navigate).not.toHaveBeenCalled();
+    view.rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.FailedOver,
+          progression: Progression.CleaningUp,
+          failoverCluster: 'east-1',
+        }),
+      ],
+    });
+    expect(navigate).not.toHaveBeenCalled();
+    view.rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.FailedOver,
+          progression: Progression.Completed,
+          failoverCluster: 'east-1',
+        }),
+      ],
+    });
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith(
+      expect.stringContaining('failedover_app=app-drpc'),
+      { replace: true }
+    );
+    navigate.mockReset();
+
+    view.rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.Relocating,
+          progression: 'WaitForReadiness',
+          failoverCluster: 'east-1',
+        }),
+      ],
+    });
+    expect(navigate).not.toHaveBeenCalled();
+    view.rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.Relocated,
+          progression: Progression.CleaningUp,
+          failoverCluster: 'east-1',
+        }),
+      ],
+    });
+    expect(navigate).not.toHaveBeenCalled();
+    view.rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.Relocated,
+          progression: '',
+          failoverCluster: 'east-1',
+        }),
+      ],
+    });
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith(
+      expect.stringContaining('relocated_app=app-drpc'),
+      { replace: true }
+    );
+  });
+
+  it('clears the test peer when Convert announces on empty progression', () => {
+    const holding = drpc({
+      dryRun: true,
+      phase: Phase.FailedOver,
+      progression: Progression.TestingFailover,
+      failoverCluster: 'west-1',
+    });
+    const { rerender } = renderHook(
+      ({ apps }) => useDROperationAlert(apps as any),
+      { initialProps: { apps: [holding] } }
+    );
+
+    rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.FailedOver,
+          progression: '',
+          failoverCluster: 'west-1',
+        }),
+      ],
+    });
+    expect(navigate).toHaveBeenCalledWith(
+      expect.stringContaining('failedover_app=app-drpc'),
+      { replace: true }
+    );
+    navigate.mockReset();
+
+    // A later real relocate must still announce (Convert already consumed the Map).
+    rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.Relocating,
+          progression: 'WaitForReadiness',
+          failoverCluster: 'east-1',
+        }),
+      ],
+    });
+    rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.Relocated,
+          progression: Progression.Completed,
+          failoverCluster: 'east-1',
+        }),
+      ],
+    });
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith(
+      expect.stringContaining('relocated_app=app-drpc'),
+      { replace: true }
+    );
+  });
+
+  it('keeps the test peer through Clean up Initiating+empty (no failover banner)', () => {
+    const holding = drpc({
+      dryRun: true,
+      phase: Phase.FailedOver,
+      progression: Progression.TestingFailover,
+      failoverCluster: 'west-1',
+    });
+    const { rerender } = renderHook(
+      ({ apps }) => useDROperationAlert(apps as any),
+      { initialProps: { apps: [holding] } }
+    );
+
+    // Failover-shaped Clean up: Ramen setStatusInitiating() → Initiating + "".
+    rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.Initiating,
+          progression: '',
+          failoverCluster: 'east-1',
+        }),
+      ],
+    });
+    expect(navigate).not.toHaveBeenCalled();
+
+    rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.FailingOver,
+          progression: 'FailingOverToCluster',
+          failoverCluster: 'east-1',
+        }),
+      ],
+    });
+    expect(navigate).not.toHaveBeenCalled();
+
+    rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.FailedOver,
+          progression: Progression.CleaningUp,
+          failoverCluster: 'east-1',
+        }),
+      ],
+    });
+    expect(navigate).not.toHaveBeenCalled();
+
+    rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.FailedOver,
+          progression: Progression.Completed,
+          failoverCluster: 'east-1',
+        }),
+      ],
+    });
+    // Clean up must not look like a finished real failover.
+    expect(navigate).not.toHaveBeenCalled();
+
+    // A later real failover must still announce (Map was cleared on settle).
+    rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.FailingOver,
+          progression: 'WaitForReadiness',
+          failoverCluster: 'west-1',
+        }),
+      ],
+    });
+    rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.FailedOver,
+          progression: Progression.Completed,
+          failoverCluster: 'west-1',
+        }),
+      ],
+    });
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith(
+      expect.stringContaining('failedover_app=app-drpc'),
+      { replace: true }
+    );
+  });
+
+  it('skips the relocate banner for Relocate-shaped Clean up', () => {
+    const holding = drpc({
+      dryRun: true,
+      phase: Phase.FailedOver,
+      progression: Progression.TestingFailover,
+      failoverCluster: 'west-1',
+    });
+    const { rerender } = renderHook(
+      ({ apps }) => useDROperationAlert(apps as any),
+      { initialProps: { apps: [holding] } }
+    );
+
+    rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.Relocating,
+          progression: 'WaitForReadiness',
+          failoverCluster: 'east-1',
+        }),
+      ],
+    });
+    rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.Relocated,
+          progression: Progression.Completed,
           failoverCluster: 'east-1',
         }),
       ],
@@ -185,6 +491,104 @@ describe('useDROperationAlert', () => {
       expect.stringContaining('failedover_app=app-drpc'),
       { replace: true }
     );
+  });
+
+  it('announces a converted test once when Cleaning Up is followed by Completed', () => {
+    const holding = drpc({
+      dryRun: true,
+      phase: Phase.FailedOver,
+      progression: Progression.TestingFailover,
+      failoverCluster: 'west-1',
+    });
+    const { rerender } = renderHook(
+      ({ apps }) => useDROperationAlert(apps as any),
+      { initialProps: { apps: [holding] } }
+    );
+
+    rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.FailedOver,
+          progression: Progression.CleaningUp,
+          failoverCluster: 'west-1',
+        }),
+      ],
+    });
+    expect(navigate).not.toHaveBeenCalled();
+
+    rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.FailedOver,
+          progression: Progression.Completed,
+          failoverCluster: 'west-1',
+        }),
+      ],
+    });
+    expect(navigate).toHaveBeenCalledTimes(1);
+  });
+
+  it('announces a converted test once when a step sits between Cleaning Up and Completed', () => {
+    const holding = drpc({
+      dryRun: true,
+      phase: Phase.FailedOver,
+      progression: Progression.TestingFailover,
+      failoverCluster: 'west-1',
+    });
+    const { rerender } = renderHook(
+      ({ apps }) => useDROperationAlert(apps as any),
+      { initialProps: { apps: [holding] } }
+    );
+
+    rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.FailedOver,
+          progression: Progression.CleaningUp,
+          failoverCluster: 'west-1',
+        }),
+      ],
+    });
+    expect(navigate).not.toHaveBeenCalled();
+
+    rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.FailedOver,
+          progression: 'EnsuringVolSyncSetup',
+          failoverCluster: 'west-1',
+        }),
+      ],
+    });
+    expect(navigate).not.toHaveBeenCalled();
+
+    rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.FailedOver,
+          progression: Progression.Completed,
+          failoverCluster: 'west-1',
+        }),
+      ],
+    });
+    expect(navigate).toHaveBeenCalledTimes(1);
+
+    rerender({
+      apps: [
+        drpc({
+          dryRun: false,
+          phase: Phase.FailedOver,
+          progression: Progression.Completed,
+          failoverCluster: 'west-1',
+        }),
+      ],
+    });
+    expect(navigate).toHaveBeenCalledTimes(1);
   });
 });
 

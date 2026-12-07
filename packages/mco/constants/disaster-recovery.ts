@@ -160,6 +160,7 @@ export const MCO_CREATED_BY_LABEL_KEY =
   'multicluster.odf.openshift.io/created-by';
 export const MCO_CREATED_BY_MC_CONTROLLER =
   'odf-multicluster-managedcluster-controller';
+export const MCO_CREATED_BY_S3_CONFIG = 's3config';
 
 // Recipe parameter keys
 export const VM_RECIPE_NAME = 'vm-recipe';

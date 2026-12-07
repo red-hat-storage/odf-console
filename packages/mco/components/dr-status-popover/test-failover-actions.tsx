@@ -10,7 +10,11 @@ import {
   HelperText,
   HelperTextItem,
 } from '@patternfly/react-core';
-import { getEndTestFailoverPatch } from '../../utils/test-failover';
+import {
+  clearTestDryRunPending,
+  getEndTestFailoverPatch,
+  isTestDryRunClearPending,
+} from '../../utils/test-failover';
 
 export const ConvertTestFailoverModal = React.lazy(
   () => import('./convert-test-failover-modal')
@@ -51,12 +55,22 @@ export const TestFailoverHoldAlert: React.FC<TestFailoverHoldAlertProps> = ({
   const launcher = useModalWrapper();
   const canPatch = !!drpcName && !!drpcNamespace && !!dryRun;
   const hasSession = !!actionStartTime;
+  const dryRunClearPending = isTestDryRunClearPending(
+    drpcNamespace,
+    drpcName,
+    actionStartTime
+  );
+
+  React.useEffect(() => {
+    if (!dryRun && dryRunClearPending) {
+      clearTestDryRunPending(drpcNamespace, drpcName, actionStartTime);
+    }
+  }, [actionStartTime, dryRun, dryRunClearPending, drpcName, drpcNamespace]);
 
   // After Convert/Clean up clears dryRun, Ramen may still sit on the hold for a
-  // few watches. Show a wait message instead of Convert/Clean up buttons —
-  // do not require actionStartTime (session) so a partial prop set cannot
-  // flash the action buttons again.
-  if (!dryRun) {
+  // few watches. The watched DRPC can still say dryRun until that update
+  // arrives. Show a wait message instead of Convert / Clean up buttons.
+  if (!dryRun || dryRunClearPending) {
     return (
       <FlexItem>
         <Content component="p">
@@ -136,7 +150,7 @@ export const TestFailoverHoldAlert: React.FC<TestFailoverHoldAlertProps> = ({
     <FlexItem>
       <Content component="p">
         {t(
-          'A test copy is available and replication is paused. To complete the test failover session, proceed with {{cleanUp}}. If required, you can {{convert}} to make the failover permanent.',
+          'Workloads are protected on both clusters. To complete the test failover session, proceed with {{cleanUp}}. If required, you can {{convert}} to make the failover permanent.',
           { cleanUp: cleanUpLabel, convert: convertLabel }
         )}
       </Content>
