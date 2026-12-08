@@ -3,6 +3,7 @@ import {
   DeleteObjectsCommandOutput,
   ObjectIdentifier,
   DeletedObject,
+  ObjectLockRetentionMode,
 } from '@aws-sdk/client-s3';
 import { ButtonBar } from '@odf/shared/generic/ButtonBar';
 import { PaginatedListPage, ListFilter } from '@odf/shared/list-page';
@@ -52,6 +53,41 @@ type DeleteObjectsModalProps = {
   closeObjectSidebar?: () => void;
   showVersioning: boolean;
   isVersioningEnabledOrSuspended: boolean;
+  isObjectLockEnabled?: boolean;
+};
+
+const shouldBypassGovernanceRetention = async (
+  s3Client: S3Commands,
+  bucketName: string,
+  objects: ObjectIdentifier[]
+): Promise<boolean> => {
+  const results = await Promise.all(
+    objects.map(async ({ Key, VersionId }) => {
+      try {
+        const retention = await s3Client.getObjectRetention({
+          Bucket: bucketName,
+          Key,
+          ...(VersionId && { VersionId }),
+        });
+        /*{
+          Retention: {
+            Mode: 'GOVERNANCE',
+            RetainUntilDate: new Date('2030-01-01'), // still in the future
+          }
+        } */
+        const mode = retention?.Retention?.Mode;
+        const retainUntil = retention?.Retention?.RetainUntilDate;
+        return (
+          mode === ObjectLockRetentionMode.GOVERNANCE &&
+          !!retainUntil &&
+          new Date(retainUntil) > new Date()
+        );
+      } catch {
+        return false;
+      }
+    })
+  );
+  return results.some(Boolean);
 };
 
 const getTextInputLabel = (t: TFunction) => (
@@ -176,6 +212,7 @@ const DeleteObjectsModal: React.FC<
     closeObjectSidebar,
     showVersioning,
     isVersioningEnabledOrSuspended,
+    isObjectLockEnabled = false,
   },
 }) => {
   const { t } = useCustomTranslation();
@@ -206,6 +243,7 @@ const DeleteObjectsModal: React.FC<
 
         while (isTruncated && !stopFetchEarly) {
           const deleteVersionKeys: ObjectIdentifier[] = [];
+          const versionsForRetentionCheck: ObjectIdentifier[] = [];
 
           // eslint-disable-next-line no-await-in-loop
           const objectVersions = await s3Client.listObjectVersions({
@@ -216,12 +254,14 @@ const DeleteObjectsModal: React.FC<
           });
 
           for (const v of objectVersions?.Versions || []) {
-            if (v.Key === objectKey)
-              deleteVersionKeys.push({
+            if (v.Key === objectKey) {
+              const identifier = {
                 Key: objectKey,
                 VersionId: v.VersionId,
-              });
-            else stopFetchEarly = true;
+              };
+              deleteVersionKeys.push(identifier);
+              versionsForRetentionCheck.push(identifier);
+            } else stopFetchEarly = true;
           }
 
           for (const d of objectVersions?.DeleteMarkers || []) {
@@ -233,10 +273,21 @@ const DeleteObjectsModal: React.FC<
             else stopFetchEarly = true;
           }
 
+          let bypassGovernance = false;
+          if (isObjectLockEnabled && versionsForRetentionCheck.length > 0) {
+            // eslint-disable-next-line no-await-in-loop
+            bypassGovernance = await shouldBypassGovernanceRetention(
+              s3Client,
+              bucketName,
+              versionsForRetentionCheck
+            );
+          }
+
           // eslint-disable-next-line no-await-in-loop
           deleteResponse = await s3Client.deleteObjects({
             Bucket: bucketName,
             Delete: { Objects: deleteVersionKeys },
+            ...(bypassGovernance && { BypassGovernanceRetention: true }),
           });
           successfullyDeletedObjectVersions = [
             ...successfullyDeletedObjectVersions,
@@ -260,9 +311,22 @@ const DeleteObjectsModal: React.FC<
           ...(showVersioning && { VersionId: getObjectVersionId(object) }),
         }));
 
+        const versionsToCheck = showVersioning
+          ? deleteObjectKeys.filter((_, index) => !data[index]?.isDeleteMarker)
+          : [];
+        const bypassGovernance =
+          isObjectLockEnabled &&
+          versionsToCheck.length > 0 &&
+          (await shouldBypassGovernanceRetention(
+            s3Client,
+            bucketName,
+            versionsToCheck
+          ));
+
         const deleteResponse = await s3Client.deleteObjects({
           Bucket: bucketName,
           Delete: { Objects: deleteObjectKeys },
+          ...(bypassGovernance && { BypassGovernanceRetention: true }),
         });
 
         setDeleteResponse({
