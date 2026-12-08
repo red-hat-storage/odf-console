@@ -46,6 +46,7 @@ import {
   configureMetricsNamespaceLabels,
   createScaleLocalClusterPayload,
   labelNodes,
+  labelNodesForPMCollector,
 } from '../common/payload';
 import { getOptimalResourceRequests } from '../common/utils';
 import { ExternalRegistryFormSection } from './ExternalRegistryFormSection';
@@ -196,6 +197,7 @@ const CreateSANSystemForm: React.FC<CreateSANSystemFormProps> = ({
         // Reuse the effective-role nodes used for discovery so the node-role label
         // always matches what the table displays (Arbiter derived live).
         await labelNodes(effectiveSelectedNodes, true)();
+        await labelNodesForPMCollector(effectiveSelectedNodes)();
         const buildExternalKmmRegistry = ():
           ExternalKMMRegistryConfig | undefined => {
           const config: ExternalKMMRegistryConfig = {
@@ -220,7 +222,8 @@ const CreateSANSystemForm: React.FC<CreateSANSystemFormProps> = ({
           true,
           cpuRequest.toString(),
           memoryRequest,
-          getTolerationsFromNodes(componentState.selectedNodes)
+          getTolerationsFromNodes(componentState.selectedNodes),
+          true
         )();
         await createCSIDriver();
         await configureMetricsNamespaceLabels();

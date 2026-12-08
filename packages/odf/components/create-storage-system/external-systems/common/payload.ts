@@ -8,6 +8,8 @@ import {
   IBM_SCALE_NAMESPACE,
   SCALE_DAEMON_NODE_LABEL,
   LOCAL_CLUSTER_NODE_ROLE_LABEL,
+  ZONE_LABELS,
+  IBM_SCALE_PM_COLLECTOR_NODE_LABEL,
 } from '@odf/core/constants';
 import { ClusterKind } from '@odf/core/types/scale';
 import {
@@ -121,13 +123,38 @@ export const labelNodes = (
   return () => Promise.all(requests);
 };
 
+export const labelNodesForPMCollector = (nodes: WizardNodeState[]) => {
+  const labelPath = `/spec/labels/${IBM_SCALE_PM_COLLECTOR_NODE_LABEL.replace('/', '~1')}`;
+  const requests: Promise<K8sKind>[] = [];
+  const uniqueNodesByZone = nodes.reduce((acc, node) => {
+    const zone = node.labels?.[ZONE_LABELS[0]];
+    if (zone) {
+      acc[zone] = [...(acc[zone] || []), node];
+    }
+    return acc;
+  }, {});
+  Object.entries(uniqueNodesByZone)
+    .slice(0, 2)
+    .map(([_, nodesInZone]) => {
+      return k8sPatchByName(NodeModel, nodesInZone[0].name, null, [
+        {
+          op: 'add',
+          path: labelPath,
+          value: '',
+        },
+      ]);
+    });
+  return () => Promise.all(requests);
+};
+
 export const createScaleLocalClusterPayload = (
   externalKmmRegistry?: ExternalKMMRegistryConfig,
   addClusterLabels?: boolean,
   addResourceLimits?: boolean,
   cpuLimit?: string,
   memoryLimit?: string,
-  tolerations?: Toleration[]
+  tolerations?: Toleration[],
+  addPMLabels?: boolean
 ) => {
   const spec: ClusterKind['spec'] = {
     daemon: {
@@ -153,6 +180,13 @@ export const createScaleLocalClusterPayload = (
       license: 'data-management',
     },
   };
+  if (addPMLabels) {
+    spec.pmcollector = {
+      nodeSelector: {
+        [IBM_SCALE_PM_COLLECTOR_NODE_LABEL]: '',
+      },
+    };
+  }
 
   if (externalKmmRegistry) {
     const hasImageRegistry =
