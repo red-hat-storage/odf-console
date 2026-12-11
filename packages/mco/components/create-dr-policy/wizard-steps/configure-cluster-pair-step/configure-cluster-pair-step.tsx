@@ -64,6 +64,7 @@ export const ConfigureClusterPairStep: React.FC<
 
       {hasPrePairChecks && descriptor && (
         <PrePairChecksRunner
+          clusters={selectedClusters}
           clusterNames={clusterNames}
           descriptor={descriptor}
           results={prePairCheckResults}
