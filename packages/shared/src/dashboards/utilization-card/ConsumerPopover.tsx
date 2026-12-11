@@ -307,6 +307,7 @@ export const PopoverBody: React.FC<PopoverBodyProps> = React.memo(
             className="co-utilization-card-popover__dropdown"
             onSelect={onDropdownChange}
             onOpenChange={(open: boolean) => setDropdownOpen(open)}
+            popperProps={{ appendTo: 'inline' }}
             toggle={dropdownToggle}
           >
             <DropdownList>{dropdownItems}</DropdownList>
