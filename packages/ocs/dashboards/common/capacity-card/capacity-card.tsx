@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { ClassNamedSlice } from '@odf/shared/charts';
 import { FieldLevelHelp } from '@odf/shared/generic/FieldLevelHelp';
 import { useCustomTranslation } from '@odf/shared/useCustomTranslationHook';
 import { humanizeBinaryBytes } from '@odf/shared/utils';
@@ -78,15 +79,22 @@ export const CapacityCard: React.FC<CapacityCardProps> = React.memo((props) => {
     (usedCapacity.value / totalCapacity.value).toFixed(2)
   );
 
-  const colorScale = React.useMemo(() => {
+  const capacityStatus = React.useMemo(() => {
     const warnThreshold = warningThreshold ?? WARNING_THRESHOLD;
     const dangerThresh = dangerThreshold ?? DANGER_THRESHOLD;
 
-    if (capacityRatio >= dangerThresh) return dangerColorScale;
+    if (capacityRatio >= dangerThresh) return 'danger';
     if (capacityRatio >= warnThreshold && capacityRatio < dangerThresh)
-      return warningColorScale;
-    return generalColorScale;
+      return 'warning';
+    return 'general';
   }, [capacityRatio, warningThreshold, dangerThreshold]);
+
+  const colorScale =
+    capacityStatus === 'danger'
+      ? dangerColorScale
+      : capacityStatus === 'warning'
+        ? warningColorScale
+        : generalColorScale;
 
   const donutData = [
     { x: 'Used', y: usedCapacity.value, string: usedCapacityAdjusted.string },
@@ -128,7 +136,13 @@ export const CapacityCard: React.FC<CapacityCardProps> = React.memo((props) => {
                 }
               />
             </div>
-            <div className="ceph-raw-usage__item ceph-raw-usage__chart">
+            <div
+              className={classNames(
+                'ceph-raw-usage__item',
+                'ceph-raw-usage__chart',
+                `ceph-raw-usage__chart--${capacityStatus}`
+              )}
+            >
               <ChartDonut
                 ariaDesc={t('Available versus Used Capacity')}
                 ariaTitle={t('Available versus Used Capacity')}
@@ -140,9 +154,12 @@ export const CapacityCard: React.FC<CapacityCardProps> = React.memo((props) => {
                 subTitle={t('Used of {{capacity}}', {
                   capacity: totalCapacity.string,
                 })}
-                colorScale={colorScale}
                 padding={{ top: 0, bottom: 0, left: 0, right: 0 }}
                 constrainToVisibleArea
+                disableInlineStyles
+                dataComponent={
+                  <ClassNamedSlice baseClassName="ceph-raw-usage__donut-slice" />
+                }
                 titleComponent={
                   <ChartLabel
                     style={{

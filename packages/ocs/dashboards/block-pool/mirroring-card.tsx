@@ -2,6 +2,7 @@ import * as React from 'react';
 import { BLOCK_POOL_NAME_LABEL } from '@odf/ocs/constants';
 import { CephBlockPoolRadosNamespaceModel } from '@odf/shared';
 import { healthStateMapping, HealthStateMappingValues } from '@odf/shared';
+import { ClassNamedSlice } from '@odf/shared/charts';
 import { getLatestDate } from '@odf/shared/details-page/datetime';
 import { getName, getNamespace } from '@odf/shared/selectors';
 import { GrayUnknownIcon } from '@odf/shared/status/icons';
@@ -216,6 +217,7 @@ const MirroringImageHealthChart: React.FC<MirroringImageHealthChartProps> = ({
         acc.data.push({
           x: status,
           y: percentage.value,
+          state,
         });
         acc.legendData.push({
           name: `${status}: ${percentage.string}`,
@@ -234,6 +236,13 @@ const MirroringImageHealthChart: React.FC<MirroringImageHealthChartProps> = ({
           colorScale={colorScale}
           constrainToVisibleArea
           data={data}
+          disableInlineStyles
+          dataComponent={
+            <ClassNamedSlice
+              baseClassName="odf-mirroring-image-chart__slice"
+              getModifier={(datum) => datum.state}
+            />
+          }
           labels={({ datum }) => `${datum.x}: ${datum.y}`}
           legendData={legendData}
           legendOrientation="vertical"
