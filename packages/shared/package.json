@@ -43,7 +43,7 @@
     "resolve-url-loader": "^5.0.0",
     "sass": "^1.108.2",
     "typescript": "^5.9.3",
-    "victory": "^38.0.0",
+    "victory": "^38.1.1",
     "victory-core": "^38.1.1",
     "yup": "^1.7.1"
   },
