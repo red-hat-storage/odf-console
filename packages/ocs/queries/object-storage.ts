@@ -1,6 +1,5 @@
 import { NooBaaBucketClassModel } from '@odf/shared';
 import { ProjectModel } from '@odf/shared/models';
-import * as _ from 'lodash-es';
 import {
   CapacityBreakdown,
   ServiceType,
@@ -47,15 +46,12 @@ export const dataResiliencyQueryMap = {
   [ObjectServiceDashboardQuery.RGW_REBUILD_PROGRESS_QUERY]: (
     rgwPrefix: string = '',
     managedByOCS: string
-  ) =>
-    _.template(
-      'sum(ceph_pool_metadata{name=~"<%= name %>",managedBy="<%= managedByOCS %>"}*on (job, namespace, pool_id) group_right(name) (ceph_pg_active{managedBy="<%= managedByOCS %>"} and ceph_pg_clean{managedBy="<%= managedByOCS %>"})) / sum(ceph_pool_metadata{name=~"<%= name %>",managedBy="<%= managedByOCS %>"} *on (job, namespace, pool_id) group_right(name) ceph_pg_total{managedBy="<%= managedByOCS %>"})'
-    )({
-      name: rgwPrefix
-        ? `${rgwPrefix}.rgw.*`
-        : `(${managedByOCS}-cephblockpool)|(${managedByOCS}-cephfilesystem-${POOL_FS_DEFAULT})`,
-      managedByOCS: managedByOCS,
-    }),
+  ) => {
+    const name = rgwPrefix
+      ? `${rgwPrefix}.rgw.*`
+      : `(${managedByOCS}-cephblockpool)|(${managedByOCS}-cephfilesystem-${POOL_FS_DEFAULT})`;
+    return `sum(ceph_pool_metadata{name=~"${name}",managedBy="${managedByOCS}"}*on (job, namespace, pool_id) group_right(name) (ceph_pg_active{managedBy="${managedByOCS}"} and ceph_pg_clean{managedBy="${managedByOCS}"})) / sum(ceph_pool_metadata{name=~"${name}",managedBy="${managedByOCS}"} *on (job, namespace, pool_id) group_right(name) ceph_pg_total{managedBy="${managedByOCS}"})`;
+  },
 };
 
 // ToDo (epic 4422): This should work (for now) as "managedBy" will be unique,
@@ -70,20 +66,17 @@ export const MCG_CAPACITY_BREAKDOWN_QUERIES = {
   [ObjectServiceDashboardQuery.RGW_TOTAL_USED]: (
     rgwPrefix: string = '',
     managedByOCS: string
-  ) =>
-    _.template(
-      'sum(ceph_pool_metadata{name=~"<%= name %>rgw.buckets.data",managedBy="<%= managedByOCS %>"} *on (job, namespace, pool_id) group_right(name) ceph_pool_stored{managedBy="<%= managedByOCS %>"}) - max(NooBaa_providers_physical_size{type="S3_COMPATIBLE"} or vector(0))'
-    )({ name: rgwPrefix ? `${rgwPrefix}.` : '.*', managedByOCS: managedByOCS }),
+  ) => {
+    const name = rgwPrefix ? `${rgwPrefix}.` : '.*';
+    return `sum(ceph_pool_metadata{name=~"${name}rgw.buckets.data",managedBy="${managedByOCS}"} *on (job, namespace, pool_id) group_right(name) ceph_pool_stored{managedBy="${managedByOCS}"}) - max(NooBaa_providers_physical_size{type="S3_COMPATIBLE"} or vector(0))`;
+  },
   [ObjectServiceDashboardQuery.OBJECT_STORAGE_TOTAL_USED]: (
     rgwPrefix: string = '',
     managedByOCS: string
-  ) =>
-    _.template(
-      'sum(ceph_pool_metadata{name=~"<%= name %>rgw.buckets.data",managedBy="<%= managedByOCS %>"} *on (job, namespace, pool_id) group_right(name) ceph_pool_stored{managedBy="<%= managedByOCS %>"}) + max(sum(NooBaa_providers_physical_size{type!="S3_COMPATIBLE"}) or vector(0))'
-    )({
-      name: rgwPrefix ? `${rgwPrefix}.` : '.*',
-      managedByOCS: managedByOCS,
-    }),
+  ) => {
+    const name = rgwPrefix ? `${rgwPrefix}.` : '.*';
+    return `sum(ceph_pool_metadata{name=~"${name}rgw.buckets.data",managedBy="${managedByOCS}"} *on (job, namespace, pool_id) group_right(name) ceph_pool_stored{managedBy="${managedByOCS}"}) + max(sum(NooBaa_providers_physical_size{type!="S3_COMPATIBLE"}) or vector(0))`;
+  },
 };
 
 export const breakdownQueryMapMCG = {
