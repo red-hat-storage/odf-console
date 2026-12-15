@@ -102,7 +102,7 @@ const ObjectsSummaryTableRow: React.FC<RowComponentType<_Error>> = ({
         </Td>
         <Td dataLabel={columnNames[4]}>
           <RedExclamationCircleIcon className="pf-v6-u-mr-sm" />
-          {t('Failed')}
+          {object?.Code || t('Failed')}
         </Td>
       </Tr>
       {isExpanded && (
