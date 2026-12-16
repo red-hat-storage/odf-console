@@ -88,6 +88,7 @@ type TableActionsProps = {
   listAllVersions: boolean;
   setListAllVersions: React.Dispatch<React.SetStateAction<boolean>>;
   allowVersioning: boolean;
+  isObjectLockEnabled?: boolean;
 };
 
 type DeletionAlertsProps = {
@@ -105,7 +106,8 @@ const getBulkActionsItems = (
   setDeleteResponse: SetObjectsDeleteResponse,
   refreshTokens: () => Promise<void>,
   showVersioning: boolean,
-  isVersioningEnabledOrSuspended: boolean
+  isVersioningEnabledOrSuspended: boolean,
+  isObjectLockEnabled = false
 ): IAction[] => [
   {
     title: showVersioning ? t('Delete versions') : t('Delete objects'),
@@ -121,6 +123,7 @@ const getBulkActionsItems = (
           refreshTokens,
           showVersioning,
           isVersioningEnabledOrSuspended,
+          isObjectLockEnabled,
         },
       }),
   },
@@ -199,6 +202,7 @@ const TableActions: React.FC<PaginationProps & TableActionsProps> = ({
   listAllVersions,
   setListAllVersions,
   allowVersioning,
+  isObjectLockEnabled = false,
 }) => {
   const { t } = useCustomTranslation();
 
@@ -247,7 +251,8 @@ const TableActions: React.FC<PaginationProps & TableActionsProps> = ({
               setDeleteResponse,
               refreshTokens,
               listAllVersions,
-              allowVersioning
+              allowVersioning,
+              isObjectLockEnabled
             )}
             actionsToggle={CustomActionsToggle}
             className="pf-v6-u-ml-sm"
@@ -493,6 +498,7 @@ export const ObjectsList: React.FC<ObjectsListProps> = ({
         listAllVersions={listAllVersions}
         setListAllVersions={setListAllVersions}
         allowVersioning={allowVersioning}
+        isObjectLockEnabled={isObjectLockEnabled}
       />
       {listAllVersions && (
         <Alert
