@@ -5,7 +5,9 @@ import { useNavigate } from 'react-router';
  * Intercepts clicks on the core console YAML editor cancel button (#cancel)
  * and navigates back instead of the default behavior.
  */
-export const useResourceYAMLEditorCancelNavigation = (): void => {
+export const useResourceYAMLEditorCancelNavigation = (
+  cancelRedirectURL?: string
+): void => {
   const navigate = useNavigate();
 
   React.useEffect(() => {
@@ -14,11 +16,15 @@ export const useResourceYAMLEditorCancelNavigation = (): void => {
       if (target.closest('#cancel')) {
         event.preventDefault();
         event.stopPropagation();
-        navigate(-1);
+        if (cancelRedirectURL) {
+          navigate(cancelRedirectURL);
+        } else {
+          navigate(-1);
+        }
       }
     };
 
     document.addEventListener('click', handleClick, true);
     return () => document.removeEventListener('click', handleClick, true);
-  }, [navigate]);
+  }, [cancelRedirectURL, navigate]);
 };

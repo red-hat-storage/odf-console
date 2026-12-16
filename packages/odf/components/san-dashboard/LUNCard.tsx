@@ -322,7 +322,7 @@ const LUNGroupRow: React.FC<RowProps<FileSystemKind, CustomData>> = ({
     <>
       <TableData {...tableColumnInfo[0]} activeColumnIDs={activeColumnIDs}>
         <Link
-          to={`/odf/external-systems/scale.spectrum.ibm.com~v1beta1~cluster/${SAN_STORAGE_SYSTEM_NAME}/filesystems/ns/${getNamespace(obj)}/${getName(obj)}`}
+          to={`/odf/external-systems/${referenceForModel(ClusterModel)}/${SAN_STORAGE_SYSTEM_NAME}/filesystems/ns/${getNamespace(obj)}/${getName(obj)}`}
         >
           {getName(obj)}
         </Link>
