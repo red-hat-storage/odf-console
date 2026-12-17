@@ -222,8 +222,8 @@ const CreateSANSystemForm: React.FC<CreateSANSystemFormProps> = ({
           getTolerationsFromNodes(componentState.selectedNodes)
         )();
         await createCSIDriver();
-        await configureMetricsNamespaceLabels();
       }
+      await configureMetricsNamespaceLabels();
       if (lunGroupName && mappedLuns.length > 0) {
         const localDisks = await createLocalDisks(mappedLuns, t);
         await createLocalFileSystem(lunGroupName, localDisks, t);
