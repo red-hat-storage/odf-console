@@ -59,9 +59,6 @@ const PlacementPolicyPage: React.FC<PlacementPolicyPageProps> = ({
               )}
             </li>
           </ul>
-          {t(
-            'The number of replicas can be configured via the NooBaa management console.'
-          )}
         </Alert>
       )}
       <Form className="nb-create-bc-step-page-form">
