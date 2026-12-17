@@ -28,6 +28,7 @@ const EncryptionLabel: React.FC<{ label: string }> = ({ label }) => (
 const EncryptionLevel: React.FC<EncryptionLevelProps> = ({
   encryption,
   dispatch,
+  isHCI,
 }) => {
   const { t } = useCustomTranslation();
 
@@ -75,19 +76,21 @@ const EncryptionLevel: React.FC<EncryptionLevelProps> = ({
           handleClusterWideEncryption(isChecked)
         }
       />
-      <Checkbox
-        id="storage-class-encryption"
-        className="odf-security-encryption"
-        isChecked={encryption.storageClass}
-        data-checked-state={encryption.storageClass}
-        label={<EncryptionLabel label={t('StorageClass encryption')} />}
-        description={t(
-          'An encryption key will be generated for each persistent volume (block) created using an encryption enabled StorageClass.'
-        )}
-        onChange={(_event, isChecked: boolean) =>
-          handleStorageClassEncryption(isChecked)
-        }
-      />
+      {!isHCI && (
+        <Checkbox
+          id="storage-class-encryption"
+          className="odf-security-encryption"
+          isChecked={encryption.storageClass}
+          data-checked-state={encryption.storageClass}
+          label={<EncryptionLabel label={t('StorageClass encryption')} />}
+          description={t(
+            'An encryption key will be generated for each persistent volume (block) created using an encryption enabled StorageClass.'
+          )}
+          onChange={(_event, isChecked: boolean) =>
+            handleStorageClassEncryption(isChecked)
+          }
+        />
+      )}
     </FormGroup>
   );
 };
@@ -95,6 +98,7 @@ const EncryptionLevel: React.FC<EncryptionLevelProps> = ({
 type EncryptionLevelProps = {
   encryption: WizardState['securityAndNetwork']['encryption'];
   dispatch: WizardDispatch;
+  isHCI?: boolean;
 };
 
 const KMSConnection: React.FC<EncryptionProps> = ({
@@ -166,6 +170,7 @@ export const Encryption: React.FC<EncryptionProps> = ({
   infraType,
   isMCG,
   isExternal,
+  isHCI,
   systemNamespace,
 }) => {
   const { t } = useCustomTranslation();
@@ -269,6 +274,7 @@ export const Encryption: React.FC<EncryptionProps> = ({
                     <EncryptionLevel
                       encryption={encryption}
                       dispatch={dispatch}
+                      isHCI={isHCI}
                     />
                   )}
                   <KMSConnection
@@ -361,5 +367,6 @@ type EncryptionProps = {
   isMCG?: boolean;
   isExternal?: boolean;
   isProviderMode?: boolean;
+  isHCI?: boolean;
   systemNamespace: WizardState['backingStorage']['systemNamespace'];
 };
