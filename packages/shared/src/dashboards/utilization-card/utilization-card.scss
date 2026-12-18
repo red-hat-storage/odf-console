@@ -43,3 +43,82 @@
     justify-content: space-between;
   }
 }
+
+.odf-area-chart__area {
+  fill-opacity: var(--pf-v6-chart-area--Opacity, 30%);
+  stroke-width: 2;
+
+  &--0 {
+    fill: var(--pf-v6-chart-theme--multi-color-unordered--ColorScale--100, #06c);
+    stroke: var(--pf-v6-chart-theme--multi-color-unordered--ColorScale--100, #06c);
+  }
+
+  &--1 {
+    fill: var(--pf-v6-chart-theme--multi-color-unordered--ColorScale--200, #dca614);
+    stroke: var(--pf-v6-chart-theme--multi-color-unordered--ColorScale--200, #dca614);
+  }
+
+  &--2 {
+    fill: var(--pf-v6-chart-theme--multi-color-unordered--ColorScale--300, #63993d);
+    stroke: var(--pf-v6-chart-theme--multi-color-unordered--ColorScale--300, #63993d);
+  }
+
+  &--3 {
+    fill: var(--pf-v6-chart-theme--multi-color-unordered--ColorScale--400, #5e40be);
+    stroke: var(--pf-v6-chart-theme--multi-color-unordered--ColorScale--400, #5e40be);
+  }
+
+  &.odf-area-chart__series--usage-warning {
+    fill: var(--pf-t--global--color--status--warning--100);
+  }
+
+  &.odf-area-chart__series--usage-error {
+    fill: var(--pf-t--global--color--status--danger--100);
+  }
+
+  &.odf-area-chart__series--limit,
+  &.odf-area-chart__series--requested,
+  &.odf-area-chart__series--threshold {
+    fill-opacity: 0;
+    stroke-dasharray: 3, 3;
+  }
+
+  &.odf-area-chart__series--requested,
+  &.odf-area-chart__series--threshold {
+    stroke: var(--pf-v6-chart-color-orange-300, #ca6c0f);
+  }
+}
+
+.odf-area-chart__line {
+  fill: none;
+  opacity: 1;
+  pointer-events: stroke;
+  stroke-width: 2;
+
+  &--0 {
+    stroke: var(--pf-v6-chart-theme--multi-color-unordered--ColorScale--100, #06c);
+  }
+
+  &--1 {
+    stroke: var(--pf-v6-chart-theme--multi-color-unordered--ColorScale--200, #dca614);
+  }
+
+  &--2 {
+    stroke: var(--pf-v6-chart-theme--multi-color-unordered--ColorScale--300, #63993d);
+  }
+
+  &--3 {
+    stroke: var(--pf-v6-chart-theme--multi-color-unordered--ColorScale--400, #5e40be);
+  }
+
+  &.odf-area-chart__series--limit,
+  &.odf-area-chart__series--requested,
+  &.odf-area-chart__series--threshold {
+    stroke-dasharray: 3, 3;
+  }
+
+  &.odf-area-chart__series--requested,
+  &.odf-area-chart__series--threshold {
+    stroke: var(--pf-v6-chart-color-orange-300, #ca6c0f);
+  }
+}

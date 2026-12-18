@@ -55,3 +55,37 @@
   margin: 1.5rem 0.7em 1.5rem 0.7em;
   height: 50px;
 }
+
+.odf-breakdown-chart__bar {
+  
+  stroke: #fff;
+  stroke-width: 0.7;
+
+  &--0 {
+    fill: rgb(236, 122, 8);
+  }
+
+  &--1 {
+    fill: rgb(139, 193, 247);
+  }
+
+  &--2 {
+    fill: rgb(76, 177, 64);
+  }
+
+  &--3 {
+    fill: rgb(160, 158, 220);
+  }
+
+  &--4 {
+    fill: rgb(0, 149, 150);
+  }
+
+  &--6 {
+    fill: rgb(96, 98, 103);
+  }
+
+  &--7 {
+    fill: var(--pf-t--global--color--nonstatus--gray--400);
+  }
+}
