@@ -19,6 +19,7 @@ export const SecurityAndNetwork: React.FC<SecurityAndNetworkProps> = ({
   systemNamespace,
   nodes = [],
   isTNFEnabled,
+  isHCI,
 }) => {
   const {
     networkType: nwType,
@@ -91,6 +92,7 @@ export const SecurityAndNetwork: React.FC<SecurityAndNetworkProps> = ({
         infraType={infraType}
         isExternal={isExternal}
         systemNamespace={systemNamespace}
+        isHCI={isHCI}
       />
       {!isExternal && (
         <NetworkFormGroup
@@ -135,4 +137,5 @@ type SecurityAndNetworkProps = {
   systemNamespace: WizardState['backingStorage']['systemNamespace'];
   nodes?: WizardState['nodes'];
   isTNFEnabled: boolean;
+  isHCI?: boolean;
 };
