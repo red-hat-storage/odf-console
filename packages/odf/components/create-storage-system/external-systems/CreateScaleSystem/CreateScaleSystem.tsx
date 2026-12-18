@@ -147,8 +147,8 @@ const CreateScaleSystemForm: React.FC<CreateScaleSystemFormProps> = ({
           getTolerationsFromNodes(componentState.selectedNodes)
         );
         await localClusterPromise();
-        await configureMetricsNamespaceLabels();
       }
+      await configureMetricsNamespaceLabels();
       const secretPromise = createScaleCaCertSecretPayload(
         formData.name,
         componentState.caCertificate
