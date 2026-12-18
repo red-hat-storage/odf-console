@@ -5,6 +5,8 @@ export const SCALE_DAEMON_NODE_LABEL = 'scale.spectrum.ibm.com/daemon-selector';
 export const SAN_STORAGE_SYSTEM_NAME = 'SAN_Storage';
 export const KMM_OPERATOR_NAME = 'kernel-module-management';
 export const KMM_OPERATOR_NAMESPACE = 'openshift-kmm';
+export const IBM_SCALE_PM_COLLECTOR_NODE_LABEL =
+  'ibm-spectrum-scale/pm-collector';
 
 /** topology.kubernetes.io/zone value for the arbiter node in a stretch cluster */
 export const ARBITER_ZONE = 'arbiter';
