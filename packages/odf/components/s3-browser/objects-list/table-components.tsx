@@ -233,6 +233,7 @@ export const getInlineActionsItems = (
             closeObjectSidebar,
             showVersioning,
             isVersioningEnabledOrSuspended,
+            isObjectLockEnabled,
           },
         }),
       ...(isDeleteMarker && {
