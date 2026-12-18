@@ -2,13 +2,52 @@ import * as React from 'react';
 import { S3ProviderType } from '@odf/core/types';
 import { NooBaaObjectBucketClaimModel } from '@odf/shared/models';
 import { SecretKind } from '@odf/shared/types';
+import { isClientPlugin, isNotFoundError } from '@odf/shared/utils';
 import { LaunchModal } from '@openshift-console/dynamic-plugin-sdk/lib/app/modal-support/ModalProvider';
 import { TFunction } from 'i18next';
-import { Label } from '@patternfly/react-core';
+import { Alert, Label, Spinner } from '@patternfly/react-core';
 import { InfoCircleIcon } from '@patternfly/react-icons';
 import { IAction } from '@patternfly/react-table';
 import { LazyLoginModal } from './components/LazyLogin';
 import { SetSecretRefWithStorage, ClientType } from './types';
+
+type McgAdminSecretNotFoundParams = {
+  isAdmin: boolean;
+  providerType: S3ProviderType;
+  secretError: unknown;
+  secretName?: string;
+  adminSecretName?: string;
+};
+
+// Day-1 NooBaa only. RGW 404s, client clusters, and non-admin logins keep
+// StatusBox or the login form.
+export const isMcgAdminSecretNotFound = ({
+  isAdmin,
+  providerType,
+  secretError,
+  secretName,
+  adminSecretName,
+}: McgAdminSecretNotFoundParams): boolean =>
+  isAdmin &&
+  !isClientPlugin() &&
+  providerType === S3ProviderType.Noobaa &&
+  !!adminSecretName &&
+  secretName === adminSecretName &&
+  isNotFoundError(secretError);
+
+export const getObjectStorageNotReadyAlert = (t: TFunction) => (
+  <Alert
+    className="pf-v6-u-m-md"
+    variant="custom"
+    isInline
+    customIcon={<Spinner size="md" />}
+    title={t('Object Storage is not ready')}
+  >
+    {t(
+      'The required MCG resources have not been created yet. Bucket information will become available after NooBaa deployment completes and the S3 endpoint is configured. Expected readiness time is 5-10 minutes after StorageCluster creation.'
+    )}
+  </Alert>
+);
 
 export const hasOBCOwnerRef = (secret: SecretKind | null): boolean => {
   if (!secret?.metadata?.ownerReferences) {
