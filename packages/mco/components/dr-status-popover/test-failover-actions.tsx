@@ -1,6 +1,11 @@
 import * as React from 'react';
+import { MANAGED_CLUSTER_CONDITION_AVAILABLE } from '@odf/mco/constants';
+import { getManagedClusterResourceObj } from '@odf/mco/hooks';
+import { ACMManagedClusterKind } from '@odf/mco/types';
 import { useModalWrapper } from '@odf/shared';
+import { getName } from '@odf/shared/selectors';
 import { useCustomTranslation } from '@odf/shared/useCustomTranslationHook';
+import { useK8sWatchResource } from '@openshift-console/dynamic-plugin-sdk';
 import {
   Button,
   ButtonVariant,
@@ -10,6 +15,7 @@ import {
   HelperText,
   HelperTextItem,
 } from '@patternfly/react-core';
+import { validateManagedClusterCondition } from '../../utils/disaster-recovery';
 import {
   clearTestDryRunPending,
   getEndTestFailoverPatch,
@@ -22,6 +28,26 @@ export const ConvertTestFailoverModal = React.lazy(
 export const CleanUpTestModal = React.lazy(
   () => import('./cleanup-test-modal')
 );
+
+// True only when ManagedClusterConditionAvailable is True.
+// Unknown, False, and a missing cluster are not available.
+const isClusterAvailable = (
+  name: string | undefined,
+  clusters: ACMManagedClusterKind[],
+  ready: boolean
+): boolean => {
+  if (!ready || !name) {
+    return false;
+  }
+  const cluster = clusters.find((item) => getName(item) === name);
+  return (
+    !!cluster &&
+    validateManagedClusterCondition(
+      cluster,
+      MANAGED_CLUSTER_CONDITION_AVAILABLE
+    )
+  );
+};
 
 type TestFailoverHoldAlertProps = {
   drpcName?: string;
@@ -53,6 +79,10 @@ export const TestFailoverHoldAlert: React.FC<TestFailoverHoldAlertProps> = ({
 }) => {
   const { t } = useCustomTranslation();
   const launcher = useModalWrapper();
+  const [managedClusters, managedClustersLoaded, managedClustersError] =
+    useK8sWatchResource<ACMManagedClusterKind[]>(
+      getManagedClusterResourceObj()
+    );
   const canPatch = !!drpcName && !!drpcNamespace && !!dryRun;
   const hasSession = !!actionStartTime;
   const dryRunClearPending = isTestDryRunClearPending(
@@ -94,6 +124,7 @@ export const TestFailoverHoldAlert: React.FC<TestFailoverHoldAlertProps> = ({
       : null;
 
   // Disabled when home cluster is missing or restore patch is unsafe.
+  // Site failure hides the button instead of disabling it.
   const canCleanUp = canPatch && hasSession && !!homeCluster && !!endPatches;
   const canConvert = canPatch && hasSession;
   const cleanUpDisabledReason =
@@ -107,8 +138,30 @@ export const TestFailoverHoldAlert: React.FC<TestFailoverHoldAlertProps> = ({
           )
         : undefined;
 
+  const clusterList = Array.isArray(managedClusters) ? managedClusters : [];
+  const clustersReady = managedClustersLoaded && !managedClustersError;
+  // Prefer failoverCluster from the DRPC; fall back to the DR peer name.
+  const testPeerCluster = currentFailoverCluster || peerCluster || '';
+  const gateOnReachability = canPatch && hasSession;
+  const primaryUp = isClusterAvailable(homeCluster, clusterList, clustersReady);
+  const failoverUp = isClusterAvailable(
+    testPeerCluster,
+    clusterList,
+    clustersReady
+  );
+
+  // Hide Clean up only when the named primary is confirmed down.
+  // A missing home name keeps the existing disabled button and helper text.
+  const showCleanUp =
+    !gateOnReachability ||
+    (clustersReady &&
+      (!homeCluster || primaryUp) &&
+      (canCleanUp || !!cleanUpDisabledReason));
+  const showConvert =
+    !gateOnReachability || (clustersReady && failoverUp && canConvert);
+
   const onConvert = () => {
-    if (!canConvert) return;
+    if (!canConvert || !showConvert) return;
     onConvertLaunched?.();
     launcher(ConvertTestFailoverModal, {
       isOpen: true,
@@ -117,7 +170,7 @@ export const TestFailoverHoldAlert: React.FC<TestFailoverHoldAlertProps> = ({
   };
 
   const onCleanUp = () => {
-    if (!canCleanUp) return;
+    if (!canCleanUp || !showCleanUp) return;
     onCleanUpLaunched?.();
     launcher(CleanUpTestModal, {
       isOpen: true,
@@ -136,16 +189,6 @@ export const TestFailoverHoldAlert: React.FC<TestFailoverHoldAlertProps> = ({
   const convertLabel = t('Convert to real failover');
   const cleanUpLabel = t('Clean up test');
 
-  const cleanUpButton = (
-    <Button
-      variant={ButtonVariant.primary}
-      isDisabled={!canCleanUp}
-      onClick={onCleanUp}
-    >
-      {cleanUpLabel}
-    </Button>
-  );
-
   return (
     <FlexItem>
       <Content component="p">
@@ -154,21 +197,33 @@ export const TestFailoverHoldAlert: React.FC<TestFailoverHoldAlertProps> = ({
           { cleanUp: cleanUpLabel, convert: convertLabel }
         )}
       </Content>
-      <Flex
-        className="pf-v6-u-mt-sm"
-        flexWrap={{ default: 'nowrap' }}
-        spaceItems={{ default: 'spaceItemsSm' }}
-      >
-        <Button
-          variant={ButtonVariant.warning}
-          isDisabled={!canConvert}
-          onClick={onConvert}
+      {(showConvert || showCleanUp) && (
+        <Flex
+          className="pf-v6-u-mt-sm"
+          flexWrap={{ default: 'nowrap' }}
+          spaceItems={{ default: 'spaceItemsSm' }}
         >
-          {convertLabel}
-        </Button>
-        {cleanUpButton}
-      </Flex>
-      {cleanUpDisabledReason && (
+          {showConvert && (
+            <Button
+              variant={ButtonVariant.warning}
+              isDisabled={!canConvert}
+              onClick={onConvert}
+            >
+              {convertLabel}
+            </Button>
+          )}
+          {showCleanUp && (
+            <Button
+              variant={ButtonVariant.primary}
+              isDisabled={!canCleanUp}
+              onClick={onCleanUp}
+            >
+              {cleanUpLabel}
+            </Button>
+          )}
+        </Flex>
+      )}
+      {showCleanUp && cleanUpDisabledReason && (
         <HelperText className="pf-v6-u-mt-sm">
           <HelperTextItem variant="warning">
             {cleanUpDisabledReason}
