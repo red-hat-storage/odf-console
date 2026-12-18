@@ -99,7 +99,7 @@ export const DRPCTable: React.FC<DRPCTableProps> = ({ apps }) => {
                       variant="link"
                       isInline
                       onClick={() =>
-                        navigate(getAppLink(app.name, app.namespace))
+                        navigate(getAppLink(app.drpcName, app.drpcNamespace))
                       }
                     >
                       {app.name}
@@ -151,6 +151,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ edgeData }) => {
         return {
           name: op.applicationName,
           namespace: op.applicationNamespace,
+          drpcName: op.drpcName,
+          drpcNamespace: op.applicationNamespace,
           status: getDRStatus({
             phase: op.phase,
             progression: op.progression,
