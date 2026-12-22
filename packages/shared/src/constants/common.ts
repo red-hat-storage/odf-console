@@ -89,3 +89,5 @@ export const FILESYSTEM = 'Filesystem';
 
 export const OPENSHIFT_USER_WORKLOAD_MONITORING_NAMESPACE =
   'openshift-user-workload-monitoring';
+export const OPENSHIFT_MONITORING_NAMESPACE = 'openshift-monitoring';
+export const CLUSTER_MONITORING_CONFIG = 'cluster-monitoring-config';
