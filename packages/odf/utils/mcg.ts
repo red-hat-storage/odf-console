@@ -321,9 +321,7 @@ export const createNewObjectBucketClaim = (
   name: string,
   namespace: string,
   bucketClassName: string,
-  storageClassName: string,
-  path: string,
-  bucketType: string
+  storageClassName: string
 ): K8sResourceKind => {
   return {
     apiVersion: getAPIVersionForModel(NooBaaObjectBucketClaimModel),
@@ -336,9 +334,7 @@ export const createNewObjectBucketClaim = (
       storageClassName,
       generateBucketName: name,
       additionalConfig: {
-        bucketClass: bucketClassName,
-        path: path,
-        bucketType: bucketType,
+        bucketclass: bucketClassName,
       },
     },
   };
