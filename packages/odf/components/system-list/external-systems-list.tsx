@@ -427,7 +427,7 @@ const StorageSystemList: React.FC<StorageSystemNewPageProps> = (props) => {
   return (
     <VirtualizedTable
       {...props}
-      aria-label={t('Storage systems')}
+      aria-label={t('Storage clusters')}
       columns={columns}
       Row={StorageSystemRow}
     />

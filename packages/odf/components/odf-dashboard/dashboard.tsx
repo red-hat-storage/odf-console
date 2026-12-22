@@ -80,7 +80,7 @@ const ODFDashboardPage: React.FC<{}> = () => {
       {
         id: 'systems',
         href: 'systems',
-        name: t('Storage systems'),
+        name: t('Storage clusters'),
         component: StorageSystemListPage,
         contextId: ODF_DASHBOARD_CONTEXT,
       },

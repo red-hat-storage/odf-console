@@ -84,7 +84,7 @@ const EmptyStateBodyExternalSystemPage: React.FC = () => {
 
   return (
     <Trans t={t} values={{ cephBrand }}>
-      Connect an external storage system to get started. Add{' '}
+      Connect an external storage cluster to get started. Add{' '}
       <span className="pf-v6-u-font-weight-bold">
         {'IBM FlashSystem, IBM Storage Scale or {{cephBrand}}'}
       </span>{' '}

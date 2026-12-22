@@ -54,7 +54,7 @@
       "perspective": "acm",
       "insertAfter": "mco-disaster-recovery",
       "section": "mco-data-services",
-      "name": "%plugin__odf-multicluster-console~Storage system%",
+      "name": "%plugin__odf-multicluster-console~Storage cluster%",
       "href": "/multicloud/data-services/storagesystem"
     },
     "flags": {

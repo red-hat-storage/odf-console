@@ -421,7 +421,7 @@ const CreateStoragePoolForm: React.FC<CreateStoragePoolFormProps> = ({
       >
         <strong>
           {t(
-            "Pool creation is not supported for Data Foundation's external RHCS storage system."
+            "Pool creation is not supported for Data Foundation's external RHCS storage cluster."
           )}
         </strong>
       </Modal>
