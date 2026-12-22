@@ -6,6 +6,7 @@ import {
   IBM_SCALE_NAMESPACE,
   LOCAL_CLUSTER_NODE_ROLE_LABEL,
   NodeType,
+  SCALE_PROVISIONER,
 } from '@odf/core/constants';
 import {
   DiscoveredDevice,
@@ -182,7 +183,7 @@ export const createCSIDriver = () => {
     apiVersion: 'storage.k8s.io/v1',
     kind: CSIDriverModel.kind,
     metadata: {
-      name: 'spectrumscale.csi.ibm.com',
+      name: SCALE_PROVISIONER,
     },
     spec: {
       attachRequired: true,

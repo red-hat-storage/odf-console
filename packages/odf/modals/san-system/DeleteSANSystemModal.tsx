@@ -1,7 +1,11 @@
 import * as React from 'react';
-import { SAN_STORAGE_SYSTEM_NAME } from '@odf/core/constants';
+import {
+  SAN_STORAGE_SYSTEM_NAME,
+  SCALE_PROVISIONER,
+} from '@odf/core/constants';
 import useIsSANSystemDeletable from '@odf/core/hooks/useIsSANSystemDeletable';
 import { ClusterKind } from '@odf/core/types/scale';
+import { CSIDriverModel } from '@odf/shared';
 import { LoadingInline } from '@odf/shared/generic/Loading';
 import {
   CommonModalProps,
@@ -54,12 +58,24 @@ const DeleteSANSystemModal: React.FC<DeleteSANSystemModalProps> = ({
 
     setLoading(true);
     try {
-      await k8sDelete({
-        resource,
-        model: ClusterModel,
-        requestInit: null,
-        json: null,
-      });
+      await Promise.all([
+        k8sDelete({
+          resource,
+          model: ClusterModel,
+          requestInit: null,
+          json: null,
+        }),
+        k8sDelete({
+          resource: {
+            apiVersion: 'storage.k8s.io/v1',
+            kind: CSIDriverModel.kind,
+            metadata: { name: SCALE_PROVISIONER },
+          },
+          model: CSIDriverModel,
+          requestInit: null,
+          json: null,
+        }),
+      ]);
 
       const pathName = window.location.pathname;
       // Leave the SAN dashboard/details if we just deleted that system
