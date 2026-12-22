@@ -149,9 +149,7 @@ const generateAdditionalReplicationResources = (
       generateGenericName(rule.namespaceStore, 'destination-bucket'),
       namespace,
       getName(bc),
-      state.scName,
-      '',
-      BucketType.General
+      state.scName
     );
     const res: ReplicationResources = {
       bucketClass: bc as BucketClassKind,
