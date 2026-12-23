@@ -12,6 +12,7 @@ import {
   formSettings,
   TextInputWithFieldRequirements,
   useCustomTranslation,
+  useToastWrapper,
   useYupValidationResolver,
 } from '@odf/shared';
 import { LazyNameValueEditor } from '@odf/shared/utils/NameValueEditor';
@@ -44,6 +45,7 @@ type FormData = {
 
 const CreateBucketForm: React.FC<{}> = () => {
   const { t } = useCustomTranslation();
+  const addToast = useToastWrapper();
   const navigate = useNavigate();
   const [inProgress, setInProgress] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState('');
@@ -103,9 +105,13 @@ const CreateBucketForm: React.FC<{}> = () => {
         });
       }
     } catch ({ name, message }) {
-      // @TODO: add a toast warning that is visible after redirection to bucket details.
-      // eslint-disable-next-line no-console
-      console.error(`Error while updating bucket tags: ${name}: ${message}`);
+      addToast({
+        title: t('Bucket created, but tags could not be applied'),
+        variant: AlertVariant.warning,
+        content: `${name}: ${message}`,
+        dismissible: true,
+        timeout: true,
+      });
     }
 
     if (isVersioningEnabled && !isObjectLockEnabled) {
@@ -119,11 +125,13 @@ const CreateBucketForm: React.FC<{}> = () => {
           },
         });
       } catch ({ name, message }) {
-        // @TODO: add a toast warning that is visible after redirection to bucket details.
-        // eslint-disable-next-line no-console
-        console.error(
-          `Error while updating bucket versioning: ${name}: ${message}`
-        );
+        addToast({
+          title: t('Bucket created, but versioning could not be enabled'),
+          variant: AlertVariant.warning,
+          content: `${name}: ${message}`,
+          dismissible: true,
+          timeout: true,
+        });
       }
     }
     navigate(`${getBucketOverviewBaseRoute(bucketName, providerType)}`);

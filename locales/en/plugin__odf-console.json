@@ -482,6 +482,8 @@
   "Browse, upload, and manage objects in buckets.": "Browse, upload, and manage objects in buckets.",
   "Bucket Class": "Bucket Class",
   "Bucket created for Data Foundation's Service": "Bucket created for Data Foundation's Service",
+  "Bucket created, but tags could not be applied": "Bucket created, but tags could not be applied",
+  "Bucket created, but versioning could not be enabled": "Bucket created, but versioning could not be enabled",
   "Bucket emptying was not completed. Check for conflicts or permissions issues that are blocking this operation.": "Bucket emptying was not completed. Check for conflicts or permissions issues that are blocking this operation.",
   "Bucket must be empty before it can be deleted. Use the <2>Empty bucket</2> configuration to erase all the contents i.e. <5>objects</5> of the bucket and try again.": "Bucket must be empty before it can be deleted. Use the <2>Empty bucket</2> configuration to erase all the contents i.e. <5>objects</5> of the bucket and try again.",
   "Bucket name": "Bucket name",
