@@ -11,6 +11,7 @@ import {
 import {
   isCephDriver,
   isCephWithNFSOrNooBaaProvisioner,
+  isEncryptedStorageClass,
 } from '@odf/shared/utils';
 import { Action, K8sModel } from '@openshift-console/dynamic-plugin-sdk';
 import { LaunchModal } from '@openshift-console/dynamic-plugin-sdk/lib/app/modal-support/ModalProvider';
@@ -36,11 +37,13 @@ export const useStorageClientAttacherAction = (
       isStorageClass(resource) &&
       isCephWithNFSOrNooBaaProvisioner(getProvisioner(resource))
     ) {
+      const isEncrypted = isEncryptedStorageClass(resource);
       items.push(
         AttachResourceToStorageClientModal(
           resource,
           StorageClassModel,
-          launchModal
+          launchModal,
+          isEncrypted
         )
       );
     }
@@ -61,13 +64,18 @@ export const useStorageClientAttacherAction = (
 const AttachResourceToStorageClientModal = (
   resource: StorageClassResourceKind | VolumeSnapshotClassKind,
   resourceModel: K8sModel,
-  launchModal: LaunchModal
+  launchModal: LaunchModal,
+  disabled = false
 ): Action => {
   return {
     id: 'attach-resources',
     label: 'Distribute to storage clients',
     insertBefore: 'edit-labels',
+    disabled,
     cta: () => {
+      if (disabled) {
+        return;
+      }
       launchModal(StorageClientAttacherModal, {
         extraProps: { resource, resourceModel },
         isOpen: true,
