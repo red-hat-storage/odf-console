@@ -68,7 +68,13 @@ const resources: WatchK8sResources<Resources> = {
 
 export const StorageClassRowGenerator: React.FC<
   RowGeneratorProps<StorageClassResourceKind>
-> = ({ resource: storageClass, onSelect, isSelected, rowIndex }) => {
+> = ({
+  resource: storageClass,
+  onSelect,
+  isSelected,
+  rowIndex,
+  isDisabled,
+}) => {
   return (
     <Tr key={getUID(storageClass)}>
       <Td
@@ -76,6 +82,7 @@ export const StorageClassRowGenerator: React.FC<
           rowIndex,
           onSelect: (_event, isSelecting) => onSelect(isSelecting),
           isSelected,
+          isDisabled,
         }}
       />
       <Td>{getName(storageClass)}</Td>
