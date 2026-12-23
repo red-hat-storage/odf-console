@@ -8,4 +8,16 @@
     &__alert--margin-left {
         margin-left: var(--pf-t--global--spacer--lg);
     }
+    &__pvc-name-value .pairs-list__heading {
+        display: grid;
+        grid-template-columns: 5fr 5fr 2fr;
+        gap: var(--pf-t--global--spacer--gutter--default);
+        margin-block-end: var(--pf-t--global--spacer--sm);
+
+        > * {
+            width: auto;
+            float: none;
+            padding: 0;
+        }
+    }
 }
