@@ -8,6 +8,8 @@ import {
   IBM_SCALE_NAMESPACE,
   SCALE_DAEMON_NODE_LABEL,
   LOCAL_CLUSTER_NODE_ROLE_LABEL,
+  SCALE_PM_COLLECTOR_NODE_LABEL,
+  SCALE_GUI_NODE_LABEL,
 } from '@odf/core/constants';
 import { ClusterKind } from '@odf/core/types/scale';
 import {
@@ -82,10 +84,14 @@ export const createConfigMapPayload = (
 
 export const labelNodes = (
   nodes: WizardNodeState[],
-  patchNodeRoleLabel = false
+  patchNodeRoleLabel = false,
+  addZonePlacementLabels = false
 ) => {
   const labelPath = `/metadata/labels/${SCALE_DAEMON_NODE_LABEL.replace('/', '~1')}`;
   const nodeRoleLabelPath = `/metadata/labels/${LOCAL_CLUSTER_NODE_ROLE_LABEL}`;
+  const zonePlacementNodes = addZonePlacementLabels
+    ? getZonePlacementNodeNames(nodes)
+    : new Set<string>();
   const requests: Promise<K8sKind>[] = [];
 
   nodes.forEach((node) => {
@@ -115,11 +121,35 @@ export const labelNodes = (
         value: node.localClusterRole,
       });
     }
+    if (zonePlacementNodes.has(node.name)) {
+      patch.push(addLabelPatch(SCALE_PM_COLLECTOR_NODE_LABEL));
+      patch.push(addLabelPatch(SCALE_GUI_NODE_LABEL));
+    }
     requests.push(k8sPatchByName(NodeModel, node.name, null, patch));
   });
 
   return () => Promise.all(requests);
 };
+
+const getZonePlacementNodeNames = (nodes: WizardNodeState[]) => {
+  const firstNodeByZone = new Map<string, WizardNodeState>();
+  nodes.forEach((node) => {
+    if (node.zone && !firstNodeByZone.has(node.zone)) {
+      firstNodeByZone.set(node.zone, node);
+    }
+  });
+  return new Set(
+    Array.from(firstNodeByZone.values())
+      .slice(0, 2)
+      .map((node) => node.name)
+  );
+};
+
+const addLabelPatch = (label: string): Patch => ({
+  op: 'add',
+  path: `/metadata/labels/${label.replace('/', '~1')}`,
+  value: '',
+});
 
 export const createScaleLocalClusterPayload = (
   externalKmmRegistry?: ExternalKMMRegistryConfig,
@@ -127,7 +157,8 @@ export const createScaleLocalClusterPayload = (
   addResourceLimits?: boolean,
   cpuLimit?: string,
   memoryLimit?: string,
-  tolerations?: Toleration[]
+  tolerations?: Toleration[],
+  addPlacementSelectors?: boolean
 ) => {
   const spec: ClusterKind['spec'] = {
     daemon: {
@@ -153,6 +184,18 @@ export const createScaleLocalClusterPayload = (
       license: 'data-management',
     },
   };
+  if (addPlacementSelectors) {
+    spec.pmcollector = {
+      nodeSelector: {
+        [SCALE_PM_COLLECTOR_NODE_LABEL]: '',
+      },
+    };
+    spec.gui = {
+      nodeSelector: {
+        [SCALE_GUI_NODE_LABEL]: '',
+      },
+    };
+  }
 
   if (externalKmmRegistry) {
     const hasImageRegistry =
