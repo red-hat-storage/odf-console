@@ -28,6 +28,7 @@ import {
   GridItem,
   Popover,
   SelectOption,
+  Tooltip,
 } from '@patternfly/react-core';
 import { MinusCircleIcon } from '@patternfly/react-icons';
 import '../../../../style.scss';
@@ -236,14 +237,16 @@ const PairElement: React.FC<PairElementProps> = ({
       </GridItem>
       <GridItem lg={2} sm={2}>
         <FormGroup hasNoPaddingTop>
-          <Button
-            icon={deleteIcon}
-            type="button"
-            data-test="delete-button"
-            onClick={onRemove}
-            isDisabled={(isEmpty && !alwaysAllowRemove) || isDisabled}
-            variant="plain"
-          />
+          <Tooltip content={t('Remove')}>
+            <Button
+              icon={deleteIcon}
+              type="button"
+              data-test="delete-button"
+              onClick={onRemove}
+              isDisabled={(isEmpty && !alwaysAllowRemove) || isDisabled}
+              variant="plain"
+            />
+          </Tooltip>
         </FormGroup>
       </GridItem>
     </Grid>
@@ -313,29 +316,34 @@ export const PVCDetailsWizardContent: React.FC<
         </Popover>
       </FormGroup>
       {loaded && !error ? (
-        <LazyNameValueEditor
-          nameValuePairs={tags}
-          updateParentData={({ nameValuePairs }) => {
-            setTags(nameValuePairs);
-            dispatch({
-              type: ManagePolicyStateType.SET_PVC_SELECTORS,
-              context: ModalViewContext.ASSIGN_POLICY_VIEW,
-              payload: getPVCSelectors(nameValuePairs, protectedPlacementNames),
-            });
-          }}
-          PairElementComponent={PairElement}
-          nameString={t('Application resource')}
-          valueString={t('PVC label selector')}
-          addString={t('Add application resource')}
-          extraProps={{
-            unProtectedPlacementNames,
-            labels,
-            tags,
-            isValidationEnabled,
-            protectedPlacementNames,
-          }}
-          className="co-required mco-manage-policies__nameValue--weight"
-        />
+        <div className="mco-manage-policies__pvc-name-value">
+          <LazyNameValueEditor
+            nameValuePairs={tags}
+            updateParentData={({ nameValuePairs }) => {
+              setTags(nameValuePairs);
+              dispatch({
+                type: ManagePolicyStateType.SET_PVC_SELECTORS,
+                context: ModalViewContext.ASSIGN_POLICY_VIEW,
+                payload: getPVCSelectors(
+                  nameValuePairs,
+                  protectedPlacementNames
+                ),
+              });
+            }}
+            PairElementComponent={PairElement}
+            nameString={t('Application resource')}
+            valueString={t('PVC label selector')}
+            addString={t('Add application resource')}
+            extraProps={{
+              unProtectedPlacementNames,
+              labels,
+              tags,
+              isValidationEnabled,
+              protectedPlacementNames,
+            }}
+            className="co-required mco-manage-policies__nameValue--weight"
+          />
+        </div>
       ) : (
         <StatusBox loaded={loaded} loadError={error} />
       )}
