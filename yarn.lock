@@ -12469,7 +12469,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"loader-utils@npm:^2.0.0":
+"loader-utils@npm:^2.0.0, loader-utils@npm:^2.0.2":
   version: 2.0.4
   resolution: "loader-utils@npm:2.0.4"
   dependencies:
@@ -13187,6 +13187,25 @@ __metadata:
   languageName: node
   linkType: hard
 
+"monaco-editor-webpack-plugin@npm:^7.1.0":
+  version: 7.1.1
+  resolution: "monaco-editor-webpack-plugin@npm:7.1.1"
+  dependencies:
+    loader-utils: "npm:^2.0.2"
+  peerDependencies:
+    monaco-editor: ">= 0.31.0"
+    webpack: ^4.5.0 || 5.x
+  checksum: 10/633ce250ac28008eb8fa0ce617655793fa014547f5b26f18210b5385365d96a967e799c3c16cf90ea01325fd8fd26d68d0b7995e6b1e5062984e72ee1bd3abd2
+  languageName: node
+  linkType: hard
+
+"monaco-editor@npm:^0.52.2":
+  version: 0.52.2
+  resolution: "monaco-editor@npm:0.52.2"
+  checksum: 10/0d4962d69ffa0a8df040faa9c582cef1893fa3fb617feca8f1425c5e670e74c2856104b9a2b01cbda0103a5e5f92f58843206bc9a0e070471c0c1270d7f52a96
+  languageName: node
+  linkType: hard
+
 "mrmime@npm:^2.0.0":
   version: 2.0.0
   resolution: "mrmime@npm:2.0.0"
@@ -13598,6 +13617,7 @@ __metadata:
     "@aws-sdk/s3-request-presigner": "npm:^3.1178.0"
     "@cypress/webpack-preprocessor": "npm:^7.0.2"
     "@discoveryjs/json-ext": "npm:^1.1.0"
+    "@monaco-editor/react": "npm:^4.7.0"
     "@openshift-console/dynamic-plugin-sdk": "npm:4.23.0"
     "@openshift-console/dynamic-plugin-sdk-internal": "npm:4.23.0"
     "@openshift-console/dynamic-plugin-sdk-webpack": "npm:4.23.0"
@@ -13669,6 +13689,8 @@ __metadata:
     mochawesome: "npm:^7.1.4"
     mochawesome-merge: "npm:^5.1.1"
     mochawesome-report-generator: "npm:^6.3.2"
+    monaco-editor: "npm:^0.52.2"
+    monaco-editor-webpack-plugin: "npm:^7.1.0"
     murmurhash-js: "npm:^1.0.0"
     prettier: "npm:^3.10.1"
     react: "npm:^18.0.0"
