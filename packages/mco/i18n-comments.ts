@@ -5,6 +5,6 @@
 // t('Relocate application')
 // t('Failover application')
 // t('DR Status')
-// t('Storage system')
+// t('Storage cluster')
 // t('Disaster recovery')
 // t('Data Services')

@@ -67,15 +67,15 @@ Cypress.Commands.add('install', () => {
       cy.get('button').contains('Next').click();
       cy.get('button').contains('Next').click();
       cy.get('button')
-        .contains('Create storage system')
-        .as('Create storage system Button');
-      cy.get('@Create storage system Button').click();
-      // Wait for the storage system to be created.
-      cy.get('@Create storage system Button', { timeout: 10 * SECOND }).should(
+        .contains('Create storage cluster')
+        .as('Create storage cluster Button');
+      cy.get('@Create storage cluster Button').click();
+      // Wait for the storage cluster to be created.
+      cy.get('@Create storage cluster Button', { timeout: 10 * SECOND }).should(
         'not.exist'
       );
 
-      cy.log('Check if storage system was created and is listed as expected.');
+      cy.log('Check if storage cluster was created and is listed as expected.');
       cy.clickNavLink(['Storage', 'Storage cluster']);
       // Verify that the OCS SC is in READY state.
       cy.exec(OCS_SC_STATE, { timeout: 25 * MINUTE });

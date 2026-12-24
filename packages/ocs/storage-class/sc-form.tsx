@@ -214,7 +214,7 @@ const StorageSystemDropdown: React.FC<{
   return (
     <div className="form-group">
       <label htmlFor="system-name" className="co-required">
-        {t('Storage system')}
+        {t('Storage cluster')}
       </label>
       <ResourceDropdown<K8sResourceKind>
         className="pf-v6-c-dropdown dropdown--full-width"
@@ -227,7 +227,7 @@ const StorageSystemDropdown: React.FC<{
         resourceModel={ODFStorageSystem}
       />
       <span className="help-block">
-        {t('Select a storage system for your workloads.')}
+        {t('Select a storage cluster for your workloads.')}
       </span>
     </div>
   );

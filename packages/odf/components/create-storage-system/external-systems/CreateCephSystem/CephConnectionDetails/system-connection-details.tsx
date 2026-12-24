@@ -123,7 +123,7 @@ export const ConnectionDetails: React.FC<ExternalComponentProps<RHCSState>> = ({
     >
       <Form>
         <FormGroup
-          label={t('External storage system metadata')}
+          label={t('External storage cluster metadata')}
           fieldId="external-storage-system-metadata"
           className="odf-connection-details__form-group"
         >
@@ -138,7 +138,7 @@ export const ConnectionDetails: React.FC<ExternalComponentProps<RHCSState>> = ({
                   >
                     1. Download <code>{'{{SCRIPT_NAME}}'}</code> script and run
                     on the RHCS cluster, then upload the results (JSON) in the
-                    External storage system metadata field.
+                    External storage cluster metadata field.
                   </Trans>{' '}
                   {!!downloadFile && (
                     <a

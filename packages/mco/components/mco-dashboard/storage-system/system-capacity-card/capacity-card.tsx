@@ -377,7 +377,7 @@ const SystemCapacityCard: React.FC = () => {
         >
           <FlexItem>
             <CardTitle data-test="capacity-card-title">
-              {t('Storage system capacity')}
+              {t('Storage cluster capacity')}
             </CardTitle>
           </FlexItem>
           <FlexItem>
