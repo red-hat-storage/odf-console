@@ -65,8 +65,8 @@ export const usePrePairChecks = ({
     () => new Map()
   );
   const checks = React.useMemo(
-    () => getPrePairChecks(descriptor),
-    [descriptor]
+    () => getPrePairChecks(descriptor, clusters),
+    [descriptor, clusters]
   );
 
   const onResult = React.useCallback((result: PrePairCheckResult) => {
@@ -115,6 +115,7 @@ export const usePrePairChecks = ({
 };
 
 type PrePairChecksRunnerProps = {
+  clusters: ManagedClusterInfoType[];
   clusterNames: string[];
   descriptor: StorageVendorDescriptor;
   results: PrePairCheckResults;
@@ -124,6 +125,7 @@ type PrePairChecksRunnerProps = {
 };
 
 export const PrePairChecksRunner: React.FC<PrePairChecksRunnerProps> = ({
+  clusters,
   clusterNames,
   descriptor,
   results,
@@ -132,7 +134,7 @@ export const PrePairChecksRunner: React.FC<PrePairChecksRunnerProps> = ({
   docHref,
 }) => {
   const { t } = useCustomTranslation();
-  const checks = getPrePairChecks(descriptor);
+  const checks = getPrePairChecks(descriptor, clusters);
 
   if (checks.length === 0) {
     return null;
