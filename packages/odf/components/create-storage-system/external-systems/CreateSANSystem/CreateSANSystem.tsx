@@ -194,7 +194,7 @@ const CreateSANSystemForm: React.FC<CreateSANSystemFormProps> = ({
       if (!isLocalClusterConfigured) {
         // Reuse the effective-role nodes used for discovery so the node-role label
         // always matches what the table displays (Arbiter derived live).
-        await labelNodes(effectiveSelectedNodes, true)();
+        await labelNodes(effectiveSelectedNodes, true, true)();
         const buildExternalKmmRegistry = ():
           ExternalKMMRegistryConfig | undefined => {
           const config: ExternalKMMRegistryConfig = {
@@ -219,7 +219,10 @@ const CreateSANSystemForm: React.FC<CreateSANSystemFormProps> = ({
           true,
           cpuRequest.toString(),
           memoryRequest,
-          getTolerationsFromNodes(componentState.selectedNodes)
+          getTolerationsFromNodes(componentState.selectedNodes),
+          // PM/GUI selectors only match nodes labelled per zone, so skip them
+          // when none of the selected nodes has a zone.
+          effectiveSelectedNodes.some((node) => !!node.zone)
         )();
         await createCSIDriver();
       }
