@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { getName, ListPageFilterWrapper } from '@odf/shared';
 import { TableSkeletonLoader } from '@odf/shared/skeletal-loader/TableSkeleton';
+import { isEncryptedStorageClass } from '@odf/shared/utils';
 import {
   K8sResourceCommon,
   useListPageFilter,
@@ -32,6 +33,7 @@ export type RowGeneratorProps<T extends K8sResourceCommon> = {
   onSelect: (selected: boolean) => void;
   isSelected: boolean;
   rowIndex: number;
+  isDisabled?: boolean;
 };
 
 export const ResourceDistributionTable: React.FC<
@@ -49,18 +51,22 @@ export const ResourceDistributionTable: React.FC<
     React.useState(false);
 
   React.useEffect(() => {
-    const allSelected = _.isEmpty(resources)
+    const selectableResources = resources.filter(
+      (resource) => !isEncryptedStorageClass(resource)
+    );
+    const allSelected = _.isEmpty(selectableResources)
       ? false
-      : resources.every((resource) => {
+      : selectableResources.every((resource) => {
           const name = getName(resource);
           return !!selectedResources?.[resourceType]?.[name];
         });
-    if (allSelected) {
-      setAllResourcesSelected(true);
-    }
+    setAllResourcesSelected(allSelected);
   }, [resourceType, resources, selectedResources]);
   const onSelectRow = React.useCallback(
     (resource: K8sResourceCommon) => (selected: boolean) => {
+      if (isEncryptedStorageClass(resource)) {
+        return;
+      }
       const updatedResources = {
         ...selectedResources,
       };
@@ -91,11 +97,20 @@ export const ResourceDistributionTable: React.FC<
     setAllResourcesSelected(select);
     const newSelectedResources = {
       [resourceType]: filteredData.reduce((acc, storageClass) => {
-        acc[storageClass.metadata.name] = select;
+        const name = getName(storageClass);
+        acc[name] = isEncryptedStorageClass(storageClass)
+          ? !!selectedResources?.[resourceType]?.[name]
+          : select;
         return acc;
       }, {}),
     };
-    setSelectedResources((prev) => ({ ...prev, ...newSelectedResources }));
+    setSelectedResources((prev) => ({
+      ...prev,
+      [resourceType]: {
+        ...prev[resourceType],
+        ...newSelectedResources[resourceType],
+      },
+    }));
   };
   return !loaded ? (
     <TableSkeletonLoader columns={4} rows={8} />
@@ -130,6 +145,7 @@ export const ResourceDistributionTable: React.FC<
               rowIndex={index}
               onSelect={onSelectRow(resource)}
               isSelected={isRowSelected(resource)}
+              isDisabled={isEncryptedStorageClass(resource)}
             />
           ))}
         </Tbody>
