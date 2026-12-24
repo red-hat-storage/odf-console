@@ -23,4 +23,33 @@
   &__reset-button {
     padding: 0;
   }
+
+  &__score-line,
+  &__alert-line {
+    fill: none;
+    opacity: 1;
+    pointer-events: stroke;
+  }
+
+  &__score-line {
+    stroke: var(--pf-t--global--color--nonstatus--blue--default);
+    stroke-dasharray: 3, 3;
+    stroke-width: 2;
+  }
+
+  &__alert-line {
+    stroke-width: 6;
+
+    &--critical {
+      stroke: var(--pf-t--global--color--status--danger--default);
+    }
+
+    &--warning {
+      stroke: var(--pf-t--global--color--status--warning--default);
+    }
+
+    &--info {
+      stroke: var(--pf-t--global--color--status--info--default);
+    }
+  }
 }
