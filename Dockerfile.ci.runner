@@ -19,6 +19,11 @@ RUN mkdir /go && chmod 777 -R /go
 # Install E2E script dependencies (also kubectl as it's invoked in some E2E tests).
 RUN apt update && apt install -yq --no-install-recommends ca-certificates curl gnupg2 jq \
     && rm -rf /var/lib/apt/lists/*
+# cypress/base has no Node 20.19 image. parse5 8.1.1 needs Node >= 20.19.0.
+RUN curl -fsSL https://nodejs.org/dist/v20.19.2/node-v20.19.2-linux-x64.tar.gz -o /tmp/node.tar.gz \
+    && tar -xzf /tmp/node.tar.gz -C /usr/local --strip-components=1 \
+    && rm /tmp/node.tar.gz \
+    && node -v
 RUN cd /usr/local/bin \
     && curl -LSso oc.tar.gz "https://mirror.openshift.com/pub/openshift-v4/clients/ocp/stable/openshift-client-linux.tar.gz" \
     && tar -f oc.tar.gz -x oc && mv oc kubectl && rm oc.tar.gz
