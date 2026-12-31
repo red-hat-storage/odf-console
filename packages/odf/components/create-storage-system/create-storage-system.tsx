@@ -277,50 +277,69 @@ const CreateStorageSystem: React.FC<CreateStorageSystemProps> = ({
     );
   }
 
-  const steps = [];
-  if (!isHCIEnabled) {
-    steps.push({
-      id: 1,
-      name: StepsName(t)[Steps.BackingStorage],
-      component: (
-        <BackingStorage
-          state={state.backingStorage}
-          storageClass={state.storageClass}
-          dispatch={dispatch}
-          hasOCS={hasOCS}
-          hasExternal={hasExternal}
-          hasInternal={hasInternal}
-          stepIdReached={state.stepIdReached}
-          infraType={infraType}
-          isTNFEnabled={isTNFEnabled}
-          error={anyError}
-          loaded={allLoaded}
-          supportedExternalStorage={supportedExternalStorage}
-        />
-      ),
-      canJumpTo: true,
-    });
-  }
-
-  steps.push(
-    {
-      id: 2,
-      name: StepsName(t)[Steps.OptionalSettings],
-      component: (
-        <OptionalSettings
-          state={state.optionalSettings}
-          dispatch={dispatch}
-          hasOCS={hasOCS}
-          hasMultipleClusters={hasMultipleClusters}
-          deployment={state.backingStorage.deployment}
-          backingStorageType={state.backingStorage.type}
-          isTNFEnabled={isTNFEnabled}
-        />
-      ),
-      canJumpTo: true,
-    },
-    ...wizardSteps
+  const optionalSettingsComponent = (
+    <OptionalSettings
+      state={state.optionalSettings}
+      dispatch={dispatch}
+      hasOCS={hasOCS}
+      hasMultipleClusters={hasMultipleClusters}
+      deployment={state.backingStorage.deployment}
+      backingStorageType={state.backingStorage.type}
+      isTNFEnabled={isTNFEnabled}
+    />
   );
+
+  const steps = [];
+  if (isHCIEnabled) {
+    const capNodesName = StepsName(t)[Steps.CapacityAndNodes];
+    const insertIdx = wizardSteps.findIndex((s) => s.name === capNodesName) + 1;
+
+    const reorderedSteps = [
+      ...wizardSteps.slice(0, insertIdx),
+      {
+        name: StepsName(t)[Steps.OptionalSettings],
+        component: optionalSettingsComponent,
+      },
+      ...wizardSteps.slice(insertIdx),
+    ].map((step, i) => ({
+      ...step,
+      id: i + 1,
+      canJumpTo: state.stepIdReached >= i + 1,
+    }));
+
+    steps.push(...reorderedSteps);
+  } else {
+    steps.push(
+      {
+        id: 1,
+        name: StepsName(t)[Steps.BackingStorage],
+        component: (
+          <BackingStorage
+            state={state.backingStorage}
+            storageClass={state.storageClass}
+            dispatch={dispatch}
+            hasOCS={hasOCS}
+            hasExternal={hasExternal}
+            hasInternal={hasInternal}
+            stepIdReached={state.stepIdReached}
+            infraType={infraType}
+            isTNFEnabled={isTNFEnabled}
+            error={anyError}
+            loaded={allLoaded}
+            supportedExternalStorage={supportedExternalStorage}
+          />
+        ),
+        canJumpTo: true,
+      },
+      {
+        id: 2,
+        name: StepsName(t)[Steps.OptionalSettings],
+        component: optionalSettingsComponent,
+        canJumpTo: true,
+      },
+      ...wizardSteps
+    );
+  }
 
   return (
     <>

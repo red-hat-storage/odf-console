@@ -568,11 +568,7 @@ export const CreateStorageSystemFooter: React.FC<
         <Button
           variant="secondary"
           onClick={goToPrevStep}
-          isDisabled={
-            stepName === StepsName(t)[Steps.BackingStorage] ||
-            requestInProgress ||
-            !isNsSafe
-          }
+          isDisabled={activeStep.id === 1 || requestInProgress || !isNsSafe}
           className="pf-v6-u-mr-sm"
         >
           {t('Back')}

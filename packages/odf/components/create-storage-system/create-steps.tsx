@@ -105,6 +105,7 @@ export const createSteps = (
           systemNamespace={systemNamespace}
           nodes={nodes}
           isTNFEnabled={isTNFEnabled}
+          isHCI={isHCIEnabled}
         />
       ),
     },
