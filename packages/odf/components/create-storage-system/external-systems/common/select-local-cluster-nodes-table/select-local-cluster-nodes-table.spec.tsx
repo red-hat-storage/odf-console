@@ -419,5 +419,30 @@ describe('SelectLocalClusterNodesTable', () => {
       expect(lastSelectionNames(onRowSelected)).toEqual(['worker-1']);
       expect(screen.queryByText('cp-0')).not.toBeInTheDocument();
     });
+
+    it('never submits control-plane nodes while the box is off, even across a re-mount (the CNSA/Scale regression does not affect SAN)', () => {
+      // The SAN flow is structurally immune to the Scale regression: the
+      // include-control-plane flag is a prop (it cannot desync from a local
+      // checkbox on re-mount), `useNodesData` filters control-plane nodes out at
+      // the DATA layer while the box is off, and the selection is owned by this
+      // table (re-initialized per mount). So a control-plane node can never
+      // linger as a hidden entry in the submitted selection.
+      const onRowSelected = jest.fn();
+      render(element(false, onRowSelected));
+
+      expect(lastSelectionNames(onRowSelected)).toEqual([
+        'worker-0',
+        'worker-1',
+      ]);
+      expect(screen.queryByText('cp-0')).not.toBeInTheDocument();
+
+      // Re-mounting the step keeps the submitted selection worker-only.
+      render(element(false, onRowSelected));
+      expect(lastSelectionNames(onRowSelected)).toEqual([
+        'worker-0',
+        'worker-1',
+      ]);
+      expect(screen.queryByText('cp-0')).not.toBeInTheDocument();
+    });
   });
 });

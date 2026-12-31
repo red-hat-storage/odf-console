@@ -213,6 +213,108 @@ describe('NodesSection', () => {
     ]);
   });
 
+  it('prunes a persisted control-plane node from the submitted selection when the control-plane box is off (regression: CNSA labels master nodes)', async () => {
+    // Models returning to the Nodes step after the user had checked "Include
+    // control plane nodes", selected a master, then navigated away. On re-mount
+    // the local checkbox state resets to unchecked, but the lifted (wizard)
+    // selection still carries the master. The master is hidden from the
+    // worker-only table, yet it is the lifted selection that gets labeled at
+    // create time -> daemon pods land on tainted masters and stay Pending.
+    const nodes = [
+      {
+        metadata: {
+          name: 'worker-0',
+          uid: 'worker-0-uid',
+          labels: { 'node-role.kubernetes.io/worker': '' },
+        },
+        spec: {},
+      },
+      {
+        metadata: {
+          name: 'control-plane-0',
+          uid: 'control-plane-0-uid',
+          labels: { 'node-role.kubernetes.io/control-plane': '' },
+        },
+        spec: {
+          taints: [
+            { key: 'node-role.kubernetes.io/master', effect: 'NoSchedule' },
+          ],
+        },
+      },
+    ];
+    (useNodesData as jest.Mock).mockReturnValue([nodes, true, null]);
+
+    // The lifted wizard selection persisted from the earlier visit: a worker
+    // plus a control-plane node, with the checkbox defaulting back to unchecked.
+    let committedSelection: WizardNodeState[] = [
+      { name: 'worker-0' },
+      { name: 'control-plane-0' },
+    ];
+    const Harness = () => {
+      const [selectedNodes, setSelectedNodes] =
+        React.useState<WizardNodeState[]>(committedSelection);
+      committedSelection = selectedNodes;
+      return (
+        <ScaleNodesSection
+          selectedNodes={selectedNodes}
+          setSelectedNodes={setSelectedNodes}
+          kernelDevelEligibility={ineligible}
+        />
+      );
+    };
+
+    render(<Harness />);
+
+    // The table only renders the worker row (control-plane is hidden while the
+    // box is off), so the UI looks correct...
+    await waitFor(() =>
+      expect(screen.getByTestId('nodes-table')).toHaveAttribute(
+        'data-nodes',
+        'worker-0'
+      )
+    );
+
+    // ...but the lifted selection that is submitted/labeled must NOT retain the
+    // hidden control-plane node.
+    await waitFor(() =>
+      expect(committedSelection.map((node) => node.name)).toEqual(['worker-0'])
+    );
+  });
+
+  it('does not prune (wipe) the committed selection when a load error is present', async () => {
+    // `useNodesData` returns an empty list on error even though `loaded` can
+    // stay true. The prune effect must skip in that case; otherwise every
+    // selected node would look orphaned and the whole selection would be wiped.
+    (useNodesData as jest.Mock).mockReturnValue([[], true, 'watch failed']);
+
+    let committedSelection: WizardNodeState[] = [
+      { name: 'worker-0' },
+      { name: 'worker-1' },
+    ];
+    const Harness = () => {
+      const [selectedNodes, setSelectedNodes] =
+        React.useState<WizardNodeState[]>(committedSelection);
+      committedSelection = selectedNodes;
+      return (
+        <ScaleNodesSection
+          selectedNodes={selectedNodes}
+          setSelectedNodes={setSelectedNodes}
+          kernelDevelEligibility={ineligible}
+        />
+      );
+    };
+
+    render(<Harness />);
+
+    // Give any (incorrect) pruning effect a chance to run, then assert the
+    // selection is untouched.
+    expect(await screen.findByTestId('nodes-table')).toBeInTheDocument();
+    expect(committedSelection.map((node) => node.name)).toEqual([
+      'worker-0',
+      'worker-1',
+    ]);
+  });
+
   it('filters the table rows via the search box', async () => {
     const nodes = [
       {
