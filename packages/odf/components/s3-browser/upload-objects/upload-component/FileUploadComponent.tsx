@@ -13,7 +13,11 @@ import { Icon, FlexItem, Flex, Title, Button } from '@patternfly/react-core';
 import { uploadStore } from '../store';
 import { UploadStatus } from '../types';
 import { UploadStatusBasedAlert } from '../upload-status/UploadStatusBasedAlert';
-import { convertFileToUploadProgress, uploadFile } from './uploads';
+import {
+  convertFileToUploadProgress,
+  getUploadRelativePath,
+  uploadFile,
+} from './uploads';
 import './fileUploadComponent.scss';
 
 type FileUploadComponentProps = {
@@ -75,10 +79,7 @@ export const FileUploadComponent: React.FC<FileUploadComponentProps> = observer(
       async (acceptedFiles: File[]) => {
         closeAlert();
         acceptedFiles.forEach((file) => {
-          const key = getPrefix(
-            file.webkitRelativePath || file.name,
-            foldersPath
-          );
+          const key = getPrefix(getUploadRelativePath(file), foldersPath);
           uploadStore.addFile(convertFileToUploadProgress(file, key), key);
         });
         if (!!acceptedFiles.length) {

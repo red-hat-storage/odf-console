@@ -4,6 +4,13 @@ import * as _ from 'lodash-es';
 import { UploadStore } from '../store';
 import { UploadProgress, UploadStatus } from '../types';
 
+export const getUploadRelativePath = (
+  file: File & { relativePath?: string }
+): string => {
+  const raw = file.webkitRelativePath || file.relativePath || file.name;
+  return raw.replace(/^(?:\.\/|\/)+/, '');
+};
+
 const performUploadPromise = (
   file: File,
   folderPath: string,
@@ -11,7 +18,7 @@ const performUploadPromise = (
   uploadStore: UploadStore,
   s3Client: S3Commands
 ) => {
-  const key = getPrefix(file.webkitRelativePath || file.name, folderPath);
+  const key = getPrefix(getUploadRelativePath(file), folderPath);
   const uploader = s3Client.getUploader(file as File, key, bucketName);
   uploadStore.setAborter(key, () => uploader.abort());
   uploader.on('httpUploadProgress', (progress) => {
@@ -29,22 +36,18 @@ export const uploadFile = async (
   folderPath: string,
   uploadStore: UploadStore
 ) => {
-  const allUploadPromise = files
-    .filter((file) => {
-      const key = getPrefix(file.webkitRelativePath || file.name, folderPath);
-      const item = uploadStore.getFile(key);
-      return item.uploadState !== UploadStatus.UPLOAD_CANCELLED;
-    })
-    .map((file) =>
-      performUploadPromise(file, folderPath, bucketName, uploadStore, s3Client)
-    );
+  const pendingFiles = files.filter((file) => {
+    const key = getPrefix(getUploadRelativePath(file), folderPath);
+    const item = uploadStore.getFile(key);
+    return item.uploadState !== UploadStatus.UPLOAD_CANCELLED;
+  });
+  const allUploadPromise = pendingFiles.map((file) =>
+    performUploadPromise(file, folderPath, bucketName, uploadStore, s3Client)
+  );
   const settledPromises = await Promise.allSettled(allUploadPromise);
   settledPromises.forEach((promise, i) => {
     const hasFailed = promise.status === 'rejected';
-    const key = getPrefix(
-      files[i].webkitRelativePath || files[i].name,
-      folderPath
-    );
+    const key = getPrefix(getUploadRelativePath(pendingFiles[i]), folderPath);
     const item = uploadStore.getFile(key);
     const status = item.uploadState;
     if (hasFailed && status !== UploadStatus.UPLOAD_COMPLETE) {
