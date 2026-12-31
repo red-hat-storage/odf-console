@@ -10,6 +10,7 @@ import {
 } from '@odf/ocs/constants';
 import { getAnnotations } from '@odf/shared/selectors';
 import { StorageClass } from '@odf/shared/types';
+import { isEncryptedStorageClass } from '@odf/shared/utils';
 
 const applyRbdEcParams = (sc: StorageClass): StorageClass => {
   const metadataPoolName =
@@ -47,13 +48,6 @@ export const addClusterParams = (sc: StorageClass): StorageClass => {
   };
 
   return sc;
-};
-
-const isEncryptedStorageClass = (sc: StorageClass): boolean => {
-  return (
-    sc?.parameters?.hasOwnProperty('encrypted') &&
-    sc?.parameters?.['encrypted'] === 'true'
-  );
 };
 
 export const addKubevirtAnnotations = (sc: StorageClass): StorageClass => {

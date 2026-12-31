@@ -105,6 +105,9 @@ export const isDefaultClass = (storageClass: K8sResourceKind) => {
   );
 };
 
+export const isEncryptedStorageClass = (storageClass: K8sResourceKind) =>
+  _.get(storageClass, 'parameters.encrypted') === 'true';
+
 export const getLastLanguage = (): string =>
   localStorage.getItem(LAST_LANGUAGE_LOCAL_STORAGE_KEY);
 
