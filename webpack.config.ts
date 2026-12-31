@@ -6,6 +6,7 @@ import CircularDependencyPlugin from 'circular-dependency-plugin';
 import CopyPlugin from 'copy-webpack-plugin';
 import { ForkTsCheckerWebpackPlugin } from 'fork-ts-checker-webpack-plugin/lib/plugin';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
+import MonacoWebpackPlugin from 'monaco-editor-webpack-plugin';
 import * as webpack from 'webpack';
 import { BundleAnalyzerPlugin } from 'webpack-bundle-analyzer';
 import type { Configuration as DevServerConfiguration } from 'webpack-dev-server';
@@ -175,6 +176,13 @@ const config: webpack.Configuration & DevServerConfiguration = {
     }),
     new MiniCssExtractPlugin({
       ignoreOrder: true,
+    }),
+    // Bundle Monaco locally so PatternFly CodeEditor works offline (no jsDelivr CDN).
+    // Absolute monacoEditorPath is required because this config chdir()s into plugins/<plugin>.
+    new MonacoWebpackPlugin({
+      languages: ['json'],
+      filename: 'monaco/[name].worker.js',
+      monacoEditorPath: path.resolve(__dirname, 'node_modules/monaco-editor'),
     }),
   ],
   // 'source-map' is recommended choice for production builds, A full SourceMap is emitted as a separate file.

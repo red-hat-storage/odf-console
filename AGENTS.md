@@ -64,6 +64,7 @@ yarn test-cypress-headless BRIDGE_E2E_BROWSER_NAME=chrome  # E2E tests
 - **CSS-in-JS or hardcoded styles:** The codebase is SCSS-only with PatternFly tokens. Never use inline styles, CSS-in-JS, or hardcoded color/spacing values.
 - **Bundling PatternFly CSS:** Importing `@patternfly/patternfly/**/*.css` or `@patternfly/react-styles/**/*.css` re-ships Console-owned styles (often an older PF patch) and can break styling at runtime. Use Console-provided styles instead.
 - **Barrel import cycles:** Be cautious with barrel `index.ts` re-exports — they can create circular dependencies across packages.
+- **Monaco CDN loading:** `@monaco-editor/react` defaults to the jsDelivr CDN, which breaks PatternFly CodeEditor in disconnected environments. Always load the locally bundled `monaco-editor` via [`monaco-setup.ts`](packages/odf/components/s3-common/bucket-policy/monaco-setup.ts) and keep `MonacoWebpackPlugin` in `webpack.config.ts`.
 
 ## Development workflow
 

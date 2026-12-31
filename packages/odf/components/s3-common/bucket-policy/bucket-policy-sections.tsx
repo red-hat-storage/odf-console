@@ -2,18 +2,19 @@ import * as React from 'react';
 import { useCustomTranslation } from '@odf/shared/useCustomTranslationHook';
 import { CodeEditor, Language } from '@patternfly/react-code-editor';
 import {
-  Title,
   Alert,
   AlertActionCloseButton,
   AlertVariant,
   Button,
   ButtonVariant,
   Icon,
+  Title,
   Tooltip,
 } from '@patternfly/react-core';
 import { PencilAltIcon } from '@patternfly/react-icons';
 import { t_color_blue_40 as blueInfoColor } from '@patternfly/react-tokens';
 import { policySchema } from './policySchema';
+import './monaco-setup';
 import './bucket-policy.scss';
 
 export type PolicyHeaderProps = {
