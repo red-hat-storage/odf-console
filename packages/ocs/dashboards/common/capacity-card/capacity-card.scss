@@ -23,6 +23,27 @@
     width: 100%;
     text-align: center;
   }
+  
+  &__donut-slice {
+    stroke: var(--pf-v6-chart-donut--pie--data--stroke--Color, transparent);
+    stroke-width: var(--pf-v6-chart-donut--pie--data--stroke--Width, 0);
+
+    &--1 {
+      fill: var(--pf-t--global--color--disabled--100);
+    }
+  }
+
+  &__chart--general &__donut-slice--0 {
+    fill: var(--pf-t--color--blue--50);
+  }
+
+  &__chart--warning &__donut-slice--0 {
+    fill: var(--pf-t--global--color--status--warning--default);
+  }
+
+  &__chart--danger &__donut-slice--0 {
+    fill: var(--pf-t--global--color--status--danger--default);
+  }
 }
 
 .ceph-raw-card-legend {

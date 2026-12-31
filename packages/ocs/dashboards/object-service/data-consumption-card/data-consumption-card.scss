@@ -54,3 +54,44 @@
     margin-left: var(--pf-t--global--spacer--xl);
   }
 }
+
+.nb-data-consumption-card__bar {
+  stroke: var(--pf-v6-chart-bar--data--stroke, #fff);
+  stroke-width: var(--pf-v6-chart-bar--data-stroke--Width, 0);
+
+  &--0,
+  &--5 {
+    fill: var(--pf-v6-chart-theme--purple--ColorScale--100, #5e40be);
+  }
+
+  &--1 {
+    fill: var(--pf-v6-chart-theme--purple--ColorScale--200, #b6a6e9);
+  }
+
+  &--2 {
+    fill: var(--pf-v6-chart-theme--purple--ColorScale--300, #21134d);
+  }
+
+  &--3 {
+    fill: var(--pf-v6-chart-theme--purple--ColorScale--400, #876fd4);
+  }
+
+  &--4 {
+    fill: var(--pf-v6-chart-theme--purple--ColorScale--500, #3d2785);
+  }
+}
+
+.nb-perf-graph__line {
+  fill: none;
+  opacity: 1;
+  pointer-events: stroke;
+  stroke-width: 2;
+
+  &--0 {
+    stroke: var(--pf-v6-chart-theme--multi-color-ordered--ColorScale--100, #06c);
+  }
+
+  &--1 {
+    stroke: var(--pf-v6-chart-theme--multi-color-ordered--ColorScale--200, #63993d);
+  }
+}

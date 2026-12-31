@@ -1,5 +1,9 @@
 import * as React from 'react';
-import { GraphEmpty, PrometheusGraph } from '@odf/shared/charts';
+import {
+  ClassNamedCurve,
+  GraphEmpty,
+  PrometheusGraph,
+} from '@odf/shared/charts';
 import { twentyFourHourTime } from '@odf/shared/details-page/datetime';
 import useRefWidth from '@odf/shared/hooks/ref-width';
 import { useCustomTranslation } from '@odf/shared/useCustomTranslationHook';
@@ -113,8 +117,22 @@ const PerformanceGraph: React.FC<PerformanceGraphProps> = ({
             <ChartAxis offsetX={0} tickFormat={(x) => twentyFourHourTime(x)} />
             <ChartAxis dependentAxis tickFormat={(x) => humanize(x).string} />
             <ChartGroup>
-              <ChartLine data={getData} />
-              <ChartLine data={putData} />
+              {/* Inline styles are disabled, so the line colours come from
+                  data-consumption-card.scss. */}
+              <ChartLine
+                data={getData}
+                disableInlineStyles
+                dataComponent={
+                  <ClassNamedCurve baseClassName="nb-perf-graph__line nb-perf-graph__line--0" />
+                }
+              />
+              <ChartLine
+                data={putData}
+                disableInlineStyles
+                dataComponent={
+                  <ClassNamedCurve baseClassName="nb-perf-graph__line nb-perf-graph__line--1" />
+                }
+              />
             </ChartGroup>
           </Chart>
         </PrometheusGraph>

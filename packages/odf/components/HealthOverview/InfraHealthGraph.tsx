@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useCustomTranslation } from '@odf/shared';
-import { GraphEmpty } from '@odf/shared/charts';
+import { ClassNamedCurve, GraphEmpty } from '@odf/shared/charts';
 import { TWENTY_FOUR_HOURS } from '@odf/shared/constants/common';
 import { DataUnavailableError } from '@odf/shared/generic/Error';
 import {
@@ -9,7 +9,10 @@ import {
 } from '@odf/shared/hooks/custom-prometheus-poll';
 import useRefWidth from '@odf/shared/hooks/ref-width';
 import { humanizePercentage } from '@odf/shared/utils/humanize';
-import { PrometheusResponse } from '@openshift-console/dynamic-plugin-sdk';
+import {
+  AlertSeverity,
+  PrometheusResponse,
+} from '@openshift-console/dynamic-plugin-sdk';
 import {
   Chart,
   ChartAxis,
@@ -255,12 +258,10 @@ export const InfraHealthGraph: React.FC<InfraHealthGraphProps> = ({
                 ...point,
                 type: 'score',
               }))}
-              style={{
-                data: {
-                  strokeDasharray: '3,3',
-                  stroke: activeColor.value,
-                },
-              }}
+              disableInlineStyles
+              dataComponent={
+                <ClassNamedCurve baseClassName="odf-infra-health-graph__score-line" />
+              }
             />
           )}
           {alertSeries.map(({ alert, data }) => (
@@ -274,12 +275,20 @@ export const InfraHealthGraph: React.FC<InfraHealthGraphProps> = ({
                 startTime: alert.startTime,
                 endTime: alert.endTime ?? new Date(),
               }))}
-              style={{
-                data: {
-                  strokeWidth: 6,
-                  stroke: getSeverityColor(alert.severity),
-                },
-              }}
+              disableInlineStyles
+              dataComponent={
+                <ClassNamedCurve
+                  baseClassName="odf-infra-health-graph__alert-line"
+                  getModifier={() => {
+                    const severity = alert.severity?.toLowerCase();
+                    return severity === AlertSeverity.Critical
+                      ? 'critical'
+                      : severity === AlertSeverity.Warning
+                        ? 'warning'
+                        : 'info';
+                  }}
+                />
+              }
             />
           ))}
         </ChartGroup>

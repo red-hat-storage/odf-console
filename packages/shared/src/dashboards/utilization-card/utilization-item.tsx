@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { mapLimitsRequests } from '@odf/shared/charts';
+import { AREA_CHART_SERIES_CLASS, mapLimitsRequests } from '@odf/shared/charts';
 import { AreaChart } from '@odf/shared/dashboards/utilization-card/area-chart';
 import {
   ColoredIconProps,
@@ -13,21 +13,7 @@ import {
 } from '@openshift-console/dynamic-plugin-sdk';
 import { ByteDataTypes } from '@openshift-console/dynamic-plugin-sdk/lib/api/internal-types';
 import { ChartThemeColor, ChartLegend } from '@patternfly/react-charts/victory';
-import {
-  t_global_color_status_danger_100 as dangerColor,
-  t_global_color_status_warning_100 as warningColor,
-} from '@patternfly/react-tokens';
 import { useCustomTranslation } from '../../useCustomTranslationHook';
-
-enum AreaChartStatus {
-  ERROR = 'ERROR',
-  WARNING = 'WARNING',
-}
-
-const chartStatusColors = {
-  [AreaChartStatus.ERROR]: dangerColor.value,
-  [AreaChartStatus.WARNING]: warningColor.value,
-};
 
 export const trimSecondsXMutator = (x: number) => {
   const d = new Date(x * 1000);
@@ -60,7 +46,7 @@ export const UtilizationItem: React.FC<UtilizationItemProps> = React.memo(
     showHumanizedInLegend,
   }) => {
     const { t } = useCustomTranslation();
-    const { data, chartStyle } = mapLimitsRequests({
+    const { data, chartClassNames } = mapLimitsRequests({
       utilization,
       limit,
       requested,
@@ -80,13 +66,9 @@ export const UtilizationItem: React.FC<UtilizationItemProps> = React.memo(
       const percentage = (100 * current) / max;
 
       if (percentage >= 90) {
-        chartStyle[0] = {
-          data: { fill: chartStatusColors[AreaChartStatus.ERROR] },
-        };
+        chartClassNames[0] = AREA_CHART_SERIES_CLASS.usageError;
       } else if (percentage >= 80) {
-        chartStyle[0] = {
-          data: { fill: chartStatusColors[AreaChartStatus.WARNING] },
-        };
+        chartClassNames[0] = AREA_CHART_SERIES_CLASS.usageWarning;
       }
 
       humanAvailable = humanizeValue(max - current).string;
@@ -112,7 +94,7 @@ export const UtilizationItem: React.FC<UtilizationItemProps> = React.memo(
         // Todo(bipuladh): Make humanize type Humanize once unit.js is converted
         humanize={humanizeValue as Humanize}
         byteDataType={byteDataType}
-        chartStyle={chartStyle}
+        chartClassNames={chartClassNames}
         chartType={chartType}
         mainDataName="usage"
         showLegend={showLegend}

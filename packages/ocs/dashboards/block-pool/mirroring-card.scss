@@ -24,3 +24,34 @@
 .odf-block-pool-utilization-card-body {
   padding: 0;
 }
+
+.odf-mirroring-image-chart__slice {
+  stroke: var(--pf-v6-chart-pie--data--stroke--Color, #fff);
+  stroke-width: var(--pf-v6-chart-pie--data--stroke--Width, 0);
+
+  &--starting_replay {
+    fill: var(--pf-t--color--green--50);
+  }
+
+  &--replaying {
+    fill: var(--pf-t--color--blue--40);
+  }
+
+  &--stopping_replay {
+    fill: var(--pf-t--global--color--status--warning--100);
+  }
+
+  &--stopped {
+    fill: var(--pf-t--global--color--status--danger--100);
+  }
+
+  &--error {
+    fill: var(--pf-t--global--color--status--danger--300);
+  }
+
+  &--unknown {
+    fill: var(--pf-t--global--color--disabled--100);
+  }
+
+  // `syncing` is intentionally absent: getColor() has never mapped it either.
+}
