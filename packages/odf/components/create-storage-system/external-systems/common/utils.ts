@@ -24,12 +24,15 @@ export const getOptimalResourceRequests = (nodes: WizardNodeState[]) => {
     Math.ceil(minCpu * RESOURCE_FRACTION),
     MIN_CPU_REQUEST
   );
-  const memoryRequest = humanizeBinaryBytesWithoutB(
+  const humanized = humanizeBinaryBytesWithoutB(
     Math.max(
       Math.ceil(minMemory * RESOURCE_FRACTION),
       MIN_MEMORY_REQUEST_IN_BYTES
     )
-  ).string.replace(/\s/g, '');
+  );
+  // Use .value + .unit directly — .string uses Intl.NumberFormat which
+  // inserts locale-dependent separators (e.g. "6.442" in pt-BR).
+  const memoryRequest = `${humanized.value}${humanized.unit}`;
 
   return {
     cpuRequest,
