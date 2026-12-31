@@ -52,6 +52,7 @@ type DeleteObjectsModalProps = {
   closeObjectSidebar?: () => void;
   showVersioning: boolean;
   isVersioningEnabledOrSuspended: boolean;
+  isObjectLockEnabled?: boolean;
 };
 
 const getTextInputLabel = (t: TFunction) => (
@@ -176,6 +177,7 @@ const DeleteObjectsModal: React.FC<
     closeObjectSidebar,
     showVersioning,
     isVersioningEnabledOrSuspended,
+    isObjectLockEnabled = false,
   },
 }) => {
   const { t } = useCustomTranslation();
@@ -237,6 +239,7 @@ const DeleteObjectsModal: React.FC<
           deleteResponse = await s3Client.deleteObjects({
             Bucket: bucketName,
             Delete: { Objects: deleteVersionKeys },
+            ...(isObjectLockEnabled && { BypassGovernanceRetention: true }),
           });
           successfullyDeletedObjectVersions = [
             ...successfullyDeletedObjectVersions,
@@ -263,6 +266,7 @@ const DeleteObjectsModal: React.FC<
         const deleteResponse = await s3Client.deleteObjects({
           Bucket: bucketName,
           Delete: { Objects: deleteObjectKeys },
+          ...(isObjectLockEnabled && { BypassGovernanceRetention: true }),
         });
 
         setDeleteResponse({
