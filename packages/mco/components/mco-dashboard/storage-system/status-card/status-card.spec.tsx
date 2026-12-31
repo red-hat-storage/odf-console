@@ -262,15 +262,15 @@ describe('Test ODF cluster status from different clusters and namespaces', () =>
 
     expect(screen.getByText('Systems')).toBeInTheDocument();
     await user.click(screen.getByText('Systems'));
-    // Storage system health
+    // Storage cluster health
     // Popover
-    expect(screen.getByText('Storage system status')).toBeInTheDocument();
+    expect(screen.getByText('Storage cluster status')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Storage system is responsible for ensuring different types of file and block storage availability, storage capacity management and generic operations on storage.'
+        'Storage cluster is responsible for ensuring different types of file and block storage availability, storage capacity management and generic operations on storage.'
       )
     ).toBeInTheDocument();
-    expect(screen.getByText('Storage system (2)')).toBeInTheDocument();
+    expect(screen.getByText('Storage cluster (2)')).toBeInTheDocument();
     //  Operator status
     expect(screen.getAllByText('Warning')).toHaveLength(2);
     expect(screen.getByText('Critical')).toBeInTheDocument();
@@ -315,15 +315,15 @@ describe('Test ODF cluster status from different clusters and namespaces', () =>
 
     expect(screen.getByText('Systems')).toBeInTheDocument();
     await user.click(screen.getByText('Systems'));
-    // Storage system health
+    // Storage cluster health
     // Popover
-    expect(screen.getByText('Storage system status')).toBeInTheDocument();
+    expect(screen.getByText('Storage cluster status')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Storage system is responsible for ensuring different types of file and block storage availability, storage capacity management and generic operations on storage.'
+        'Storage cluster is responsible for ensuring different types of file and block storage availability, storage capacity management and generic operations on storage.'
       )
     ).toBeInTheDocument();
-    expect(screen.getByText('Storage system (2)')).toBeInTheDocument();
+    expect(screen.getByText('Storage cluster (2)')).toBeInTheDocument();
     //  Operator status
     expect(screen.getAllByText('Warning')).toHaveLength(3);
     expect(screen.getByText('Critical')).toBeInTheDocument();

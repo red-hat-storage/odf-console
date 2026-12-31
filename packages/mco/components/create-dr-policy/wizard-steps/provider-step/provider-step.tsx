@@ -37,7 +37,7 @@ export const ProviderStep: React.FC<ProviderStepProps> = ({
         </Title>
         <Content component="p" className="pf-v6-u-font-size-md">
           {t(
-            'Choose the storage system that will be used for disaster recovery replication. Only storage providers configured on both clusters will be available.'
+            'Choose the storage cluster that will be used for disaster recovery replication. Only storage providers configured on both clusters will be available.'
           )}
         </Content>
       </div>

@@ -214,9 +214,9 @@ export const LSOInstallAlert = () => {
       isInline
     >
       <Trans t={t as any} ns="plugin__odf-console">
-        Before we can create a storage system, the Local Storage Operator needs
+        Before we can create a storage cluster, the Local Storage Operator needs
         to be installed. When installation is finished come back to Data
-        Foundation to create a storage system.
+        Foundation to create a storage cluster.
         <div className="ceph-ocs-install__lso-alert__button">
           <Button
             type="button"

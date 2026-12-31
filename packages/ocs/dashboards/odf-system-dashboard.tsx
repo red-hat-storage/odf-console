@@ -21,11 +21,11 @@ const ODFSystemDashboard: React.FC<{}> = ({}) => {
 
   const breadcrumbs = [
     {
-      name: t('Storage systems'),
+      name: t('Storage clusters'),
       path: '/odf/systems',
     },
     {
-      name: t('Storage system details'),
+      name: t('Storage cluster details'),
       path: '',
     },
   ];

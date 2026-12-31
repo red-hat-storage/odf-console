@@ -77,15 +77,15 @@ export const StorageSystemPopup: React.FC<StorageSystemPopopProps> = ({
         size="md"
         data-test="storage-system-status-title"
       >
-        {t('Storage system status')}
+        {t('Storage cluster status')}
       </Title>
       <Flex data-test="storage-system-status-description">
         {t(
-          'Storage system is responsible for ensuring different types of file and block storage availability, storage capacity management and generic operations on storage.'
+          'Storage cluster is responsible for ensuring different types of file and block storage availability, storage capacity management and generic operations on storage.'
         )}
       </Flex>
       <Title headingLevel="h3" size="md" data-test="storage-system-count">
-        {t('Storage system')}
+        {t('Storage cluster')}
         {` (${systemHealthMap.length})`}
       </Title>
       <Flex>

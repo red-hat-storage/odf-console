@@ -168,12 +168,12 @@ export const StatusCard: React.FC = () => {
           {healthySystems.length > 0 && (
             <GalleryItem>
               <HealthItem
-                title={pluralize(healthySystems.length, t('Storage system'))}
+                title={pluralize(healthySystems.length, t('Storage cluster'))}
                 state={HealthState.OK}
               >
                 <StatusCardPopover
                   resourceHealthMap={healthySystems}
-                  firstColumnName={t('Storage system')}
+                  firstColumnName={t('Storage cluster')}
                   secondColumnName={t('Health')}
                 />
               </HealthItem>
@@ -182,13 +182,13 @@ export const StatusCard: React.FC = () => {
           {unHealthySystems.length > 0 && (
             <GalleryItem>
               <HealthItem
-                title={pluralize(unHealthySystems.length, 'Storage system')}
+                title={pluralize(unHealthySystems.length, t('Storage cluster'))}
                 state={HealthState.ERROR}
                 maxWidth="35rem"
               >
                 <StatusCardPopover
                   resourceHealthMap={unHealthySystems}
-                  firstColumnName={t('Storage system')}
+                  firstColumnName={t('Storage cluster')}
                   secondColumnName={t('Health')}
                 />
               </HealthItem>

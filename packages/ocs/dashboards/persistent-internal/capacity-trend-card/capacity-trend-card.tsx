@@ -75,7 +75,7 @@ const understandingToolTip = (t: TFunction) => {
 
       <Content component={ContentVariants.p}>
         {t(
-          'Indicates the number of days remaining before a storage system reaches its maximum capacity based on current usage trends.'
+          'Indicates the number of days remaining before a storage cluster reaches its maximum capacity based on current usage trends.'
         )}
       </Content>
 
